@@ -10,7 +10,7 @@ npm run test:production
 npm run dev
 ```
 
-Node22.12 이상. Playwright 최초 실행 전 `npx playwright install chromium`이 필요합니다. E2E는 로컬 합성 모드와 PC/모바일 Chromium으로 수행하며 외부 요청을 차단합니다. 실제 Supabase Auth/메일·SMS를 검증한 것으로 해석하지 않습니다.
+Node22.12 이상. Playwright 최초 실행 전 `npx playwright install chromium`이 필요합니다. E2E는 로컬 합성 모드와 PC/모바일 Chromium으로 수행하며 외부 요청을 차단합니다. demo는 실제 Auth 검증이 아닙니다. 별도 `npm run test:integration`은 backend LOCAL_INTEGRATION.md의 native stack/fixture 실행 후 실제 GoTrue·Mailpit·Storage·Edge/OTP와 PC·모바일 여정을 검증합니다. 외부 provider는 합성응답이며 실메일/SMS는 보내지 않습니다. `npm run test:pages`는 로그인/배포 없이 local Wrangler에서 production artifact·헤더/라우팅을 검사합니다.
 
 실제 로컬 연결은 `mkdir -p config/local` 후 `.env.example`을 `config/local/.env.local`로 복사한 뒤 **로컬** publishable URL/key를 입력합니다. 기존 루트 `.env`는 Vite가 읽지 않습니다. `VITE_`는 공개 값이며 service-role 키는 절대 넣지 않습니다. 설정이 없으면 서비스 준비 안내/오류 상태를 표시합니다. 합성 화면 확인은 `VITE_LOCAL_DEMO=true npm run dev`로 가능하고 production 빌드에는 포함되지 않습니다. build 단계에 demo identity/service_role marker 검사도 있습니다.
 

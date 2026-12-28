@@ -13,9 +13,9 @@
 | 공개 환경 | VITE_SUPABASE_URL, VITE_SUPABASE_ANON_KEY, VITE_TURNSTILE_SITE_KEY |
 | production 합성 모드 | false, Vite DEV 조건으로 제거 + artifact 검사 |
 
-Git 연동을 시작하면 push가 배포로 이어질 수 있으므로 운영 프로젝트/브랜치 연결은 사용자가 승인한 뒤 수행합니다. Preview는 테스트 Supabase와 연결하고 운영 Auth/데이터를 공유하지 않습니다. 공개 키는 RLS/RPC와 함께 안전하지만 service-role/Resend/SMS/JOB_SECRET을 넣으면 안 됩니다. CLI/리소스 생성/결제/환경 값 적용은 이번 범위에서 실행하지 않았습니다.
+Git 연동을 시작하면 push가 배포로 이어질 수 있으므로 운영 프로젝트/브랜치 연결은 사용자가 승인한 뒤 수행합니다. Preview는 테스트 Supabase와 연결하고 운영 Auth/데이터를 공유하지 않습니다. 공개 키는 RLS/RPC와 함께 안전하지만 service-role/Resend/SMS/JOB_SECRET을 넣으면 안 됩니다. 로컬 Wrangler CLI만 격리 실행했습니다. 원격 리소스 생성/결제/환경 값 적용은 실행하지 않았습니다.
 
-`public/_redirects`는 chat 별칭302와 SPA fallback을 포함합니다. `public/_headers`는 CSP/nosniff/프레임 차단을 포함합니다. Supabase 커스텀 도메인으로 바꿀 경우 CSP connect/img origin도 함께 검토합니다. Vite dev server는 production 헤더/Pages redirect 동작을 흉내 내지 않으므로 실제 Preview에서 직접 URL 새로고침·404·보안 헤더·OAuth/메일 복귀를 검사해야 합니다.
+`public/_redirects`는 chat 별칭302와 SPA fallback을 포함합니다. `public/_headers`는 CSP/nosniff/프레임 차단을 포함합니다. Supabase 커스텀 도메인으로 바꿀 경우 CSP connect/img origin도 함께 검토합니다. Vite dev server와 구분해 `npm run test:pages`의 실제 local Wrangler에서 production CSP/헤더·chat302·JS asset/SPA·PC/모바일을 검증했습니다. 원격Preview/CDN·도메인의 직접URL 새로고침/404/OAuth·메일복귀는 별도승인 후 확인해야 합니다.
 
 Auth Site URL/redirect allowlist에 정확한 origin의 `/auth/callback`, `/auth/confirm`, `/auth/recovery`, `/reset/password`를 등록합니다. Google/Kakao 동의 및 기존 계정 연결, Resend SMTP·도메인 검증, SMS Hook 및 필수 전화 정책은 백엔드 docs/DEPLOYMENT.md 순서대로 검증해야 합니다. 니쥬챗 외 외부 문의/약관 링크는 기존 값을 유지했으나 현행 정책·개인정보 국외 이전/처리자 안내는 출시 전 업데이트 필요합니다.
 
