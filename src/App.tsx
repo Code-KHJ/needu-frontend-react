@@ -1,3 +1,4 @@
+import { staging, stagingClosed } from "./staging";
 import { Component, useEffect, useRef, useState, type ReactNode } from "react";
 import {
   BrowserRouter,
@@ -370,7 +371,7 @@ function Shell() {
             <NavLink to="/institutions">기관·리뷰</NavLink>
             <NavLink to="/grants">공모 정보</NavLink>
             <NavLink to="/community">커뮤니티</NavLink>
-            <NavLink to="/subscribe">NEEDU레터</NavLink>
+            {!staging && <NavLink to="/subscribe">NEEDU레터</NavLink>}
             {profile?.admin && <NavLink to="/admin">운영 관리</NavLink>}
           </nav>
           <div className="member-nav">
@@ -397,9 +398,11 @@ function Shell() {
             ) : (
               <>
                 <Link to="/login">로그인</Link>
-                <Link className="button small" to="/signup">
-                  회원가입
-                </Link>
+                {!staging && (
+                  <Link className="button small" to="/signup">
+                    회원가입
+                  </Link>
+                )}
               </>
             )}
           </div>
@@ -418,60 +421,87 @@ function Shell() {
           </p>
         )}
         <Feedback error={task.error} message={task.message} />
-        <Routes>
-          <Route path="/" element={<Home />} />
-          <Route path="/institutions" element={<Catalog />} />
-          <Route path="/institution-request" element={<InstitutionRequest />} />
-          <Route path="/institutions/:id" element={<InstitutionDetail />} />
-          <Route path="/reviews/new" element={<ReviewEditor />} />
-          <Route path="/reviews/:id/edit" element={<ReviewEditor />} />
-          <Route path="/community" element={<Community />} />
-          <Route
-            path="/community/free"
-            element={<Navigate to="/community?category=free" replace />}
-          />
-          <Route
-            path="/community/question"
-            element={<Navigate to="/community?category=question" replace />}
-          />
-          <Route path="/community/:id" element={<PostDetail />} />
-          <Route path="/community/:id/edit" element={<PostEditor />} />
-          <Route path="/write" element={<PostEditor />} />
-          <Route path="/grants" element={<Grants />} />
-          <Route path="/notice" element={<Community notice />} />
-          <Route path="/login" element={<AuthPage mode="login" />} />
-          <Route path="/signup" element={<AuthPage mode="signup" />} />
-          <Route path="/find/:kind" element={<AuthPage mode="find" />} />
-          <Route path="/reset/password/*" element={<AuthPage mode="reset" />} />
-          <Route path="/auth/callback" element={<AuthCallback />} />
-          <Route path="/auth/recovery" element={<AuthCallback recovery />} />
-          <Route path="/auth/confirm" element={<AuthCallback />} />
-          <Route path="/mypage/*" element={<Account />} />
-          <Route path="/users/:nickname" element={<PublicProfile />} />
-          <Route path="/admin" element={<Admin />} />
-          <Route path="/subscribe" element={<Subscribe />} />
-          <Route path="/policies" element={<Policies />} />
-          <Route path="/service-ended" element={<ServiceEnded />} />
-          <Route path="/chat/*" element={<ServiceEnded />} />
-          <Route path="/needuchat" element={<ServiceEnded />} />
-          <Route path="/needu-chat" element={<ServiceEnded />} />
-          <Route path="/review/*" element={<Legacy />} />
-          <Route path="/community/*" element={<Legacy />} />
-          <Route path="/notice/*" element={<Legacy />} />
-          <Route
-            path="*"
-            element={
-              <Page title="페이지를 찾을 수 없어요">
-                <div className="state">
-                  <p>주소를 확인하거나 필요한 정보부터 다시 찾아보세요.</p>
-                  <Link className="button" to="/">
-                    홈으로
-                  </Link>
-                </div>
-              </Page>
-            }
-          />
-        </Routes>
+        {staging && (
+          <p className="notice">
+            초대된 합성 계정 전용 테스트입니다. 실제 개인정보를 입력하지 마세요.
+            가입·메일·SMS·외부 크롤링은 비활성입니다.
+          </p>
+        )}
+        {staging && !profile && location.pathname !== "/login" ? (
+          <Navigate to="/login" replace />
+        ) : (
+          <Routes>
+            <Route path="/" element={<Home />} />
+            <Route path="/institutions" element={<Catalog />} />
+            <Route
+              path="/institution-request"
+              element={<InstitutionRequest />}
+            />
+            <Route path="/institutions/:id" element={<InstitutionDetail />} />
+            <Route path="/reviews/new" element={<ReviewEditor />} />
+            <Route path="/reviews/:id/edit" element={<ReviewEditor />} />
+            <Route path="/community" element={<Community />} />
+            <Route
+              path="/community/free"
+              element={<Navigate to="/community?category=free" replace />}
+            />
+            <Route
+              path="/community/question"
+              element={<Navigate to="/community?category=question" replace />}
+            />
+            <Route path="/community/:id" element={<PostDetail />} />
+            <Route path="/community/:id/edit" element={<PostEditor />} />
+            <Route path="/write" element={<PostEditor />} />
+            <Route path="/grants" element={<Grants />} />
+            <Route path="/notice" element={<Community notice />} />
+            <Route path="/login" element={<AuthPage mode="login" />} />
+            <Route path="/signup" element={<AuthPage mode="signup" />} />
+            <Route path="/find/:kind" element={<AuthPage mode="find" />} />
+            <Route
+              path="/reset/password/*"
+              element={<AuthPage mode="reset" />}
+            />
+            <Route path="/auth/callback" element={<AuthCallback />} />
+            <Route path="/auth/recovery" element={<AuthCallback recovery />} />
+            <Route path="/auth/confirm" element={<AuthCallback />} />
+            <Route path="/mypage/*" element={<Account />} />
+            <Route path="/users/:nickname" element={<PublicProfile />} />
+            <Route path="/admin" element={<Admin />} />
+            <Route
+              path="/subscribe"
+              element={
+                staging ? (
+                  <Page title="구독 비활성">
+                    테스트 환경에서는 구독과 외부 발송을 제공하지 않습니다.
+                  </Page>
+                ) : (
+                  <Subscribe />
+                )
+              }
+            />
+            <Route path="/policies" element={<Policies />} />
+            <Route path="/service-ended" element={<ServiceEnded />} />
+            <Route path="/chat/*" element={<ServiceEnded />} />
+            <Route path="/needuchat" element={<ServiceEnded />} />
+            <Route path="/needu-chat" element={<ServiceEnded />} />
+            <Route path="/review/*" element={<Legacy />} />
+            <Route path="/community/*" element={<Legacy />} />
+            <Route path="/notice/*" element={<Legacy />} />
+            <Route
+              path="*"
+              element={
+                <Page title="페이지를 찾을 수 없어요">
+                  <div className="state">
+                    <p>주소를 확인하거나 필요한 정보부터 다시 찾아보세요.</p>
+                    <Link className="button" to="/">
+                      홈으로
+                    </Link>
+                  </div>
+                </Page>
+              }
+            />
+          </Routes>
+        )}
       </main>
       <footer className="site-footer">
         <div>
@@ -523,6 +553,17 @@ class ErrorBoundary extends Component<
   }
 }
 export default function App() {
+  if (stagingClosed)
+    return (
+      <main className="page">
+        <h1>NEEDU 테스트 환경 준비 중</h1>
+        <p>
+          현재 공개 이용과 회원가입을 받지 않습니다. 합성 테스트 환경의 접근
+          제한을 확인한 뒤 초대된 계정만 연결합니다.
+        </p>
+        <p>실제 개인정보를 입력하지 마세요.</p>
+      </main>
+    );
   return (
     <ErrorBoundary>
       <AuthProvider>

@@ -1,5 +1,9 @@
 name: Check Pages frontend
-on: [pull_request, workflow_dispatch]
+on:
+  push:
+    branches: [refactor/cloudflare-supabase]
+  pull_request:
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:

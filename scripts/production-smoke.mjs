@@ -32,22 +32,50 @@ try {
   ]) {
     const context = await browser.newContext(device);
     const page = await context.newPage();
+    const virtualPages = process.env.NEEDU_PAGES_CLOSED_TEST === "true";
+    const origin = virtualPages
+      ? "https://needu-staging.pages.dev"
+      : "http://127.0.0.1:4174";
     const errors = [];
     const external = [];
     page.on("pageerror", (e) => errors.push(e.message));
-    await page.route("**/*", (route) => {
+    await page.route("**/*", async (route) => {
       const url = new URL(route.request().url());
+      if (virtualPages && url.hostname === "needu-staging.pages.dev") {
+        return route.fulfill({
+          response: await route.fetch({
+            url: "http://127.0.0.1:4174" + url.pathname + url.search,
+          }),
+        });
+      }
       if (url.hostname !== "127.0.0.1") {
         external.push(url.origin);
         return route.abort();
       }
       return route.continue();
     });
-    await page.goto("http://127.0.0.1:4174/");
+    await page.goto(origin + "/");
+    const closed =
+      process.env.NEEDU_STAGING_CLOSED_TEST === "true" || virtualPages;
     await page
-      .getByText(/서비스 연결 설정을 준비 중입니다/)
+      .getByText(
+        closed
+          ? /NEEDU 테스트 환경 준비 중/
+          : /서비스 연결 설정을 준비 중입니다/,
+      )
       .first()
       .waitFor();
+    if (closed && (await page.locator("input,form").count()))
+      throw Error("STAGING_INPUT_EXPOSED");
+    if (closed)
+      for (const path of ["/signup", "/find/pw", "/subscribe"]) {
+        await page.goto(origin + path);
+        await page
+          .getByRole("heading", { name: "NEEDU 테스트 환경 준비 중" })
+          .waitFor();
+        if (await page.locator("input,form").count())
+          throw Error("STAGING_INPUT_EXPOSED");
+      }
     if (await page.getByText(/로컬 합성 데이터 화면/).count())
       throw Error("DEMO_IN_PRODUCTION");
     if (
@@ -56,14 +84,20 @@ try {
       )
     )
       throw Error("OVERFLOW");
-    await page.goto("http://127.0.0.1:4174/chat");
-    await page.getByRole("heading", { name: "니쥬챗 운영 안내" }).waitFor();
+    await page.goto(origin + "/chat");
+    await page
+      .getByRole("heading", {
+        name: closed ? "NEEDU 테스트 환경 준비 중" : "니쥬챗 운영 안내",
+      })
+      .waitFor();
     if (errors.length || external.length)
       throw Error("UNEXPECTED_BROWSER_ERROR_OR_NETWORK");
     console.log(
       JSON.stringify({
         name,
         productionSmoke: true,
+        stagingClosed: closed,
+        localVirtualPagesOrigin: virtualPages,
         demo: false,
         externalRequests: external.length,
         pageErrors: errors.length,

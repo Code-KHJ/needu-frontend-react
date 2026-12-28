@@ -1,3 +1,4 @@
+import { staging } from "./staging";
 import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { api, client } from "./api";
@@ -32,6 +33,13 @@ export function AuthPage({
     find: "계정 복구",
     reset: "새 비밀번호 설정",
   }[mode];
+  if (staging && mode !== "login")
+    return (
+      <Page title="테스트 기능 비활성">
+        가입·계정 복구·외부 인증은 테스트 환경에서 제공하지 않습니다. 초대된
+        합성 계정으로 로그인해 주세요.
+      </Page>
+    );
   return (
     <Page title={title} eyebrow="회원 서비스">
       <div className="auth-layout">
@@ -149,7 +157,7 @@ export function AuthPage({
                       : "비밀번호 변경"}
             </button>
           </form>
-          {(mode === "login" || mode === "signup") && (
+          {!staging && (mode === "login" || mode === "signup") && (
             <>
               <div className="divider">또는</div>
               <div className="social">
@@ -178,8 +186,12 @@ export function AuthPage({
           )}
           <div className="inline-links">
             <Link to="/login">로그인</Link>
-            <Link to="/signup">회원가입</Link>
-            <Link to="/find/pw">계정 복구</Link>
+            {!staging && (
+              <>
+                <Link to="/signup">회원가입</Link>
+                <Link to="/find/pw">계정 복구</Link>
+              </>
+            )}
           </div>
           {mode === "find" && (
             <p className="hint">

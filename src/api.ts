@@ -1,9 +1,10 @@
+import { staging, stagingClosed } from "./staging";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { demo, demoEnabled } from "./demo";
 import type { CommandResult } from "./types";
 const url = import.meta.env.VITE_SUPABASE_URL as string | undefined,
   key = import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined;
-export const configured = Boolean(url && key);
+export const configured = Boolean(url && key && !stagingClosed);
 export const client: SupabaseClient | null = configured
   ? createClient(url!, key!, {
       auth: {
@@ -91,6 +92,10 @@ export const api = {
     if (error) throw error;
   },
   async signup(email: string, password: string, captcha?: string) {
+    if (staging)
+      throw new Error(
+        "테스트 환경에서는 가입·외부 인증·메일 발송을 제공하지 않습니다.",
+      );
     if (demoEnabled) return;
     const { error } = await connected().auth.signUp({
       email,
@@ -103,6 +108,10 @@ export const api = {
     if (error) throw error;
   },
   async oauth(provider: "google" | "kakao") {
+    if (staging)
+      throw new Error(
+        "테스트 환경에서는 가입·외부 인증·메일 발송을 제공하지 않습니다.",
+      );
     if (demoEnabled) return demo.login("member@example.invalid");
     const { error } = await connected().auth.signInWithOAuth({
       provider,
@@ -111,6 +120,10 @@ export const api = {
     if (error) throw error;
   },
   async reset(email: string, captcha?: string) {
+    if (staging)
+      throw new Error(
+        "테스트 환경에서는 가입·외부 인증·메일 발송을 제공하지 않습니다.",
+      );
     if (demoEnabled) return;
     const { error } = await connected().auth.resetPasswordForEmail(email, {
       redirectTo: location.origin + "/auth/recovery",
