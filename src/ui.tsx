@@ -1,6 +1,11 @@
-import Markdown from "react-markdown";
-import remarkGfm from "remark-gfm";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import {
+  lazy,
+  Suspense,
+  useEffect,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
 import { Link, Navigate, useLocation } from "react-router-dom";
 import { api } from "./api";
 import { useAuth } from "./hooks";
@@ -130,6 +135,20 @@ export function MemberOnly({ children }: { children: ReactNode }) {
         </Link>
       </div>
     );
+  if (
+    profile.phone_required &&
+    !profile.phone_verified &&
+    location.pathname !== "/mypage"
+  )
+    return (
+      <div className="state">
+        <h1>전화번호 인증을 완료해 주세요.</h1>
+        <p>경험을 나누기 전에 마이페이지에서 전화번호를 확인합니다.</p>
+        <Link className="button" to="/mypage?tab=profile#phone">
+          전화번호 인증하기
+        </Link>
+      </div>
+    );
   return <>{children}</>;
 }
 export function DateLabel({ value }: { value: string }) {
@@ -145,55 +164,13 @@ export function DateLabel({ value }: { value: string }) {
     </time>
   );
 }
-export function retiredLink(value: string) {
-  try {
-    const url = new URL(value);
-    return (
-      url.hostname === "needu.oopy.io" ||
-      value.includes("1FAIpQLSeNlq_QAK3B7A5IC1xTff9KFm9qdgRr2x5-aqfMKPlhvmj8hg")
-    );
-  } catch {
-    return false;
-  }
-}
-export function contentUrl(value: string) {
-  if (value.startsWith("/") && !value.startsWith("//") && !value.includes("\\"))
-    return value;
-  try {
-    const url = new URL(value);
-    return url.protocol === "https:" ? url.href : "";
-  } catch {
-    return "";
-  }
-}
+export { retiredLink, contentUrl } from "./content";
+const MarkdownView = lazy(() => import("./Markdown"));
 export function RichText({ text }: { text: string }) {
   return (
-    <div className="prose">
-      <Markdown
-        remarkPlugins={[remarkGfm]}
-        skipHtml
-        urlTransform={contentUrl}
-        components={{
-          a: ({ href, children }) =>
-            retiredLink(href ?? "") ? (
-              <span>[운영 종료된 니쥬챗 연결]</span>
-            ) : !href ? (
-              <span>{children}</span>
-            ) : (
-              <a
-                href={href}
-                target={href.startsWith("/") ? undefined : "_blank"}
-                rel="noopener noreferrer"
-              >
-                {children}
-              </a>
-            ),
-          img: ({ alt }) => <span>[{alt || "이미지"}: 첨부파일에서 확인]</span>,
-        }}
-      >
-        {text}
-      </Markdown>
-    </div>
+    <Suspense fallback={<div className="prose">{text}</div>}>
+      <MarkdownView text={text} />
+    </Suspense>
   );
 }
 export function Attachment({
@@ -306,5 +283,48 @@ export function Pagination({
         다음
       </button>
     </nav>
+  );
+}
+
+export function Avatar({
+  path,
+  nickname,
+}: {
+  path?: string | null;
+  nickname: string;
+}) {
+  const [source, setSource] = useState<{ path: string; url: string } | null>(
+    null,
+  );
+  useEffect(() => {
+    let live = true;
+    if (path)
+      api
+        .asset(path, "avatars")
+        .then((url) => {
+          if (live) setSource({ path, url });
+        })
+        .catch(() => {
+          if (live) setSource(null);
+        });
+    return () => {
+      live = false;
+    };
+  }, [path]);
+  return source && source.path === path ? (
+    <img
+      className="avatar"
+      src={source.url}
+      alt={`${nickname}님의 프로필 이미지`}
+      onError={() => setSource(null)}
+    />
+  ) : (
+    <span
+      className="avatar placeholder"
+      role="img"
+      aria-label={`${nickname}님의 기본 프로필`}
+    >
+      {nickname.slice(0, 1)}
+    </span>
   );
 }

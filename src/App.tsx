@@ -15,7 +15,7 @@ import { api, configured } from "./api";
 import { demoEnabled } from "./demo";
 import { AuthProvider, useAuth, useData, useTask } from "./hooks";
 import type { Institution, Post } from "./types";
-import { Page, AsyncState, Feedback } from "./ui";
+import { Page, AsyncState, Feedback, Avatar, Pagination } from "./ui";
 import { AuthPage, AuthCallback } from "./AuthPages";
 import {
   Catalog,
@@ -126,18 +126,26 @@ function Home() {
 }
 function PublicProfile() {
   const { nickname } = useParams();
-  const profile = useData<{ nickname: string; points: number }>(
-    "public_profile",
-    { nickname },
-  );
-  const posts = useData<Post[]>("posts", { nickname });
+  const [params, setParams] = useSearchParams();
+  const postPage = Math.max(1, Number(params.get("post_page")) || 1),
+    commentPage = Math.max(1, Number(params.get("comment_page")) || 1);
+  const profile = useData<{
+    nickname: string;
+    points: number;
+    avatar_path: string | null;
+  }>("public_profile", { nickname });
+  const posts = useData<Post[]>("posts", { nickname, page: postPage });
   const comments = useData<
     { id: string; post_id: string; title: string; body: string }[]
-  >("public_comments", { nickname });
+  >("public_comments", { nickname, page: commentPage });
   return (
     <Page title={`${nickname}님의 공개 활동`}>
       <AsyncState {...profile} empty={!profile.data}>
         <section className="panel">
+          <Avatar
+            path={profile.data?.avatar_path}
+            nickname={profile.data?.nickname ?? nickname ?? "회원"}
+          />
           <h2>{profile.data?.nickname}</h2>
           <p>활동 포인트 {profile.data?.points ?? 0}점</p>
           <p className="hint">
@@ -153,6 +161,14 @@ function PublicProfile() {
           ))}
         </div>
       </AsyncState>
+      <Pagination
+        label="공개 이야기 페이지"
+        page={postPage}
+        hasNext={(posts.data?.length ?? 0) >= 20}
+        onPage={(n) =>
+          setParams({ post_page: String(n), comment_page: String(commentPage) })
+        }
+      />
       <h2 className="section-title">공개 댓글</h2>
       <AsyncState {...comments} empty={comments.data?.length === 0}>
         <div className="stack">
@@ -164,6 +180,14 @@ function PublicProfile() {
           ))}
         </div>
       </AsyncState>
+      <Pagination
+        label="공개 댓글 페이지"
+        page={commentPage}
+        hasNext={(comments.data?.length ?? 0) >= 20}
+        onPage={(n) =>
+          setParams({ post_page: String(postPage), comment_page: String(n) })
+        }
+      />
     </Page>
   );
 }

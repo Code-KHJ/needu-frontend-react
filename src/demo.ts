@@ -237,6 +237,11 @@ export const demo = {
         return signedIn ? profile : null;
       case "settings":
         return { phone_policy: "optional", moderation: "rules" };
+      case "activity":
+        return {
+          point_log: profile.point_log,
+          notifications: profile.notifications,
+        };
       case "public_profile":
         return { nickname: params.nickname, points: 20, avatar_path: null };
       case "public_comments":

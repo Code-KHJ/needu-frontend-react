@@ -440,6 +440,19 @@ function ReviewForm() {
   }, [existing.data]);
   const field = (key: string, value: string) =>
     setDetails((d) => ({ ...d, [key]: value }));
+  if (id && existing.loading)
+    return (
+      <Page title="리뷰 확인">
+        <AsyncState {...existing}>{null}</AsyncState>
+      </Page>
+    );
+  if (id && (existing.error || !existing.data?.[0] || !existing.data[0].own))
+    return (
+      <Page title="수정 권한 확인">
+        <p className="notice">본인이 작성한 리뷰만 수정할 수 있습니다.</p>
+        <Link to="/mypage?tab=reviews">내 리뷰로 돌아가기</Link>
+      </Page>
+    );
   return (
     <Page title={id ? "경험 수정" : "나의 경험 나누기"} eyebrow="리뷰 작성">
       <p className="notice">

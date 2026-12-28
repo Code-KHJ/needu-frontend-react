@@ -58,8 +58,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     [loading, setLoading] = useState(true),
     [error, setError] = useState("");
   const version = useRef(0);
+  const profileRef = useRef<Profile | null>(null);
   const refresh = useCallback(async () => {
     const request = ++version.current;
+    if (!profileRef.current) setLoading(true);
     try {
       let me = await api.read<Profile | null>("me");
       if (me?.policy_accepted && (me.email_verified || me.phone_verified)) {
@@ -71,11 +73,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         }
       }
       if (request === version.current) {
+        profileRef.current = me;
         setProfile(me);
         setError("");
       }
     } catch (e) {
       if (request === version.current) {
+        profileRef.current = null;
         setProfile(null);
         setError(errorMessage(e));
       }
@@ -86,9 +90,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     void refresh();
     let unsubscribe: (() => void) | undefined;
-    if (demoEnabled) unsubscribe = demo.listen(() => void refresh());
+    if (demoEnabled)
+      unsubscribe = demo.listen(() => {
+        setLoading(true);
+        void refresh();
+      });
     else if (client) {
-      const { data } = client.auth.onAuthStateChange(() => {
+      const { data } = client.auth.onAuthStateChange((_event, session) => {
+        if (session?.user.id !== profileRef.current?.id) setLoading(true);
         setTimeout(() => void refresh(), 0);
       });
       unsubscribe = () => data.subscription.unsubscribe();

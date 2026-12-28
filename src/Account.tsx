@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { api } from "./api";
 import { useAuth, useData, useTask } from "./hooks";
-import type { Post, Review } from "./types";
+import type { Post, Review, Profile, Institution } from "./types";
 import {
   Page,
   AsyncState,
@@ -11,6 +11,7 @@ import {
   DateLabel,
   Captcha,
   Pagination,
+  Avatar,
 } from "./ui";
 import { ReviewCard } from "./Catalog";
 import { PostCard } from "./Community";
@@ -42,6 +43,19 @@ function AccountContent() {
     tab === "reviews",
   );
   const posts = useData<Post[]>("posts", { mine: true, page }, tab === "posts");
+  const pointPage = Math.max(1, Number(params.get("point_page")) || 1),
+    notificationPage = Math.max(
+      1,
+      Number(params.get("notification_page")) || 1,
+    );
+  const activity = useData<{
+    point_log: Profile["point_log"];
+    notifications: Profile["notifications"];
+  }>(
+    "activity",
+    { point_page: pointPage, notification_page: notificationPage },
+    tab === "activity",
+  );
   useEffect(() => {
     if (profile) setNickname(profile.nickname);
   }, [profile?.nickname]);
@@ -67,6 +81,7 @@ function AccountContent() {
       {tab === "profile" && (
         <div className="two-columns">
           <section className="panel">
+            <Avatar path={profile.avatar_path} nickname={profile.nickname} />
             <h2>프로필과 수신 설정</h2>
             <p className="hint">
               이메일 {profile.email} ·{" "}
@@ -167,7 +182,7 @@ function AccountContent() {
             <Feedback error={uploads.error} message={uploads.message} />
             <Link to="/reset/password">비밀번호 변경</Link>
           </section>
-          <section className="panel">
+          <section className="panel" id="phone">
             <h2>전화번호 인증</h2>
             <p className="hint">
               {profile.phone_verified ? "인증 완료" : "인증되지 않음"} · SMS
@@ -282,65 +297,91 @@ function AccountContent() {
         />
       )}
       {tab === "activity" && (
-        <div className="two-columns">
-          <section className="panel">
-            <h2>내 경력</h2>
-            {profile.careers.length ? (
-              profile.careers.map((c) => (
-                <div key={c.id}>
-                  <strong>{c.role}</strong>
-                  <p>
-                    {c.start_date} ~ {c.end_date ?? "재직 중"}
-                  </p>
-                  <Link to={`/institutions/${c.institution_id}`}>
-                    기관 보기
-                  </Link>
-                </div>
-              ))
-            ) : (
-              <p>
-                전현직 리뷰를 작성하면 연결된 경력을 관리할 수 있어요. 경력
-                수정은 내 리뷰에서 할 수 있습니다.
-              </p>
-            )}
-            <h2>활동 포인트 {profile.points}점</h2>
-            <p className="hint">최근 활동 100건을 표시합니다.</p>
-            {profile.point_log.map((p, i) => (
-              <p key={i}>
-                {p.reason}{" "}
-                <strong>
-                  {p.amount > 0 ? "+" : ""}
-                  {p.amount}
-                </strong>{" "}
-                · <DateLabel value={p.created_at} />
-              </p>
-            ))}
-          </section>
-          <section className="panel">
-            <h2>내 알림</h2>
-            <p className="hint">최근 알림 50건을 표시합니다.</p>
-            {profile.notifications.length ? (
-              profile.notifications.map((n) => (
-                <p key={n.id}>
-                  <Link
-                    to={n.path}
-                    onClick={() =>
-                      void task.run(async () => {
-                        await api.command("notification_read", { id: n.id });
-                        await refresh();
-                      })
-                    }
-                  >
-                    {n.title}
-                  </Link>{" "}
-                  {!n.read_at && <span className="badge">새 알림</span>}
+        <AsyncState {...activity}>
+          <div className="two-columns">
+            <section className="panel">
+              <h2>내 경력</h2>
+              {profile.careers.length ? (
+                profile.careers.map((c) => (
+                  <div key={c.id}>
+                    <strong>{c.role}</strong>
+                    <p>
+                      {c.start_date} ~ {c.end_date ?? "재직 중"}
+                    </p>
+                    <Link to={`/institutions/${c.institution_id}`}>
+                      기관 보기
+                    </Link>
+                  </div>
+                ))
+              ) : (
+                <p>
+                  전현직 리뷰를 작성하면 연결된 경력을 관리할 수 있어요. 경력
+                  수정은 내 리뷰에서 할 수 있습니다.
                 </p>
-              ))
-            ) : (
-              <p>새 알림이 없습니다.</p>
-            )}
-          </section>
-        </div>
+              )}
+              <h2>활동 포인트 {profile.points}점</h2>
+              <p className="hint">활동 내역을 페이지별로 확인할 수 있습니다.</p>
+              {(activity.data?.point_log ?? []).map((p, i) => (
+                <p key={i}>
+                  {p.reason}{" "}
+                  <strong>
+                    {p.amount > 0 ? "+" : ""}
+                    {p.amount}
+                  </strong>{" "}
+                  · <DateLabel value={p.created_at} />
+                </p>
+              ))}
+              <Pagination
+                label="활동 이력 페이지"
+                page={pointPage}
+                hasNext={(activity.data?.point_log.length ?? 0) >= 100}
+                onPage={(n) =>
+                  setParams({
+                    tab,
+                    point_page: String(n),
+                    notification_page: String(notificationPage),
+                  })
+                }
+              />
+            </section>
+            <section className="panel">
+              <h2>내 알림</h2>
+              <p className="hint">알림을 페이지별로 확인할 수 있습니다.</p>
+              {(activity.data?.notifications.length ?? 0) ? (
+                (activity.data?.notifications ?? []).map((n) => (
+                  <p key={n.id}>
+                    <Link
+                      to={n.path}
+                      onClick={() =>
+                        void task.run(async () => {
+                          await api.command("notification_read", { id: n.id });
+                          await refresh();
+                        })
+                      }
+                    >
+                      {n.title}
+                    </Link>{" "}
+                    {!n.read_at && <span className="badge">새 알림</span>}
+                  </p>
+                ))
+              ) : (
+                <p>새 알림이 없습니다.</p>
+              )}
+              <Pagination
+                label="알림 페이지"
+                page={notificationPage}
+                hasNext={(activity.data?.notifications.length ?? 0) >= 50}
+                onPage={(n) =>
+                  setParams({
+                    tab,
+                    point_page: String(pointPage),
+                    notification_page: String(n),
+                  })
+                }
+              />
+            </section>
+          </div>
+        </AsyncState>
       )}
       <Feedback error={task.error} message={task.message} />
     </Page>
@@ -402,11 +443,34 @@ export function Admin() {
 }
 function AdminContent() {
   const { profile } = useAuth();
-  const state = useData<AdminData>("admin", {}, Boolean(profile?.admin));
+  const [params, setParams] = useSearchParams();
+  const [memberSearch, setMemberSearch] = useState(
+    params.get("member_q") ?? "",
+  );
+  const pageFor = (key: string) => Math.max(1, Number(params.get(key)) || 1);
+  const movePage = (key: string, n: number) =>
+    setParams((previous) => {
+      const next = new URLSearchParams(previous);
+      next.set(key, String(n));
+      return next;
+    });
+  const state = useData<AdminData>(
+    "admin",
+    Object.fromEntries(params),
+    Boolean(profile?.admin),
+  );
   const task = useTask();
   const [name, setName] = useState(""),
     [city, setCity] = useState(""),
     [district, setDistrict] = useState("");
+  const [institutionId, setInstitutionId] = useState<number | null>(null),
+    [institutionQuery, setInstitutionQuery] = useState(""),
+    [institutionTags, setInstitutionTags] = useState("");
+  const institutions = useData<{ items: Institution[] }>(
+    "institutions",
+    { q: institutionQuery },
+    Boolean(profile?.admin && institutionQuery.trim().length >= 2),
+  );
   if (!profile?.admin)
     return (
       <Page title="접근 권한 확인">
@@ -466,6 +530,12 @@ function AdminContent() {
                 </div>
               </article>
             ))}
+            <Pagination
+              label="검수 목록 페이지"
+              page={pageFor("pending_page")}
+              hasNext={(state.data?.pending.length ?? 0) >= 100}
+              onPage={(n) => movePage("pending_page", n)}
+            />
             {state.data?.pending.length === 0 && (
               <p>확인할 검수 항목이 없습니다.</p>
             )}
@@ -499,7 +569,36 @@ function AdminContent() {
               </article>
             ))}
             {state.data?.reports.length === 0 && <p>접수된 신고가 없습니다.</p>}
+            <Pagination
+              label="신고 목록 페이지"
+              page={pageFor("reports_page")}
+              hasNext={(state.data?.reports.length ?? 0) >= 100}
+              onPage={(n) => movePage("reports_page", n)}
+            />
             <h2>회원 상태</h2>
+            <form
+              className="search-inline"
+              onSubmit={(e) => {
+                e.preventDefault();
+                setParams((previous) => {
+                  const next = new URLSearchParams(previous);
+                  next.set("member_q", memberSearch);
+                  next.set("members_page", "1");
+                  return next;
+                });
+              }}
+            >
+              <label>
+                회원 검색
+                <input
+                  type="search"
+                  value={memberSearch}
+                  onChange={(e) => setMemberSearch(e.target.value)}
+                  placeholder="닉네임 또는 이메일"
+                />
+              </label>
+              <button>회원 찾기</button>
+            </form>
             {state.data?.members?.map((m) => (
               <div className="admin-item" key={m.id}>
                 <strong>{m.nickname}</strong>
@@ -529,12 +628,24 @@ function AdminContent() {
                 </button>
               </div>
             ))}
+            <Pagination
+              label="회원 목록 페이지"
+              page={pageFor("members_page")}
+              hasNext={(state.data?.members.length ?? 0) >= 100}
+              onPage={(n) => movePage("members_page", n)}
+            />
             <h2>탈퇴 요청</h2>
             {state.data?.account_requests.map((r) => (
               <p key={r.user_id}>
                 요청 ID {r.user_id} · <DateLabel value={r.requested_at} />
               </p>
             ))}
+            <Pagination
+              label="탈퇴 요청 페이지"
+              page={pageFor("account_page")}
+              hasNext={(state.data?.account_requests.length ?? 0) >= 100}
+              onPage={(n) => movePage("account_page", n)}
+            />
           </section>
           <section className="panel">
             <h2>출처별 수집 상태</h2>
@@ -549,6 +660,12 @@ function AdminContent() {
                 {j.last_error}
               </p>
             ))}
+            <Pagination
+              label="발송 실패 페이지"
+              page={pageFor("delivery_page")}
+              hasNext={(state.data?.delivery_failures.length ?? 0) >= 50}
+              onPage={(n) => movePage("delivery_page", n)}
+            />
             {state.data?.jobs.map((j) => (
               <div className="admin-item" key={j.id}>
                 <strong>
@@ -574,6 +691,12 @@ function AdminContent() {
                 )}
               </div>
             ))}
+            <Pagination
+              label="수집 작업 페이지"
+              page={pageFor("jobs_page")}
+              hasNext={(state.data?.jobs.length ?? 0) >= 30}
+              onPage={(n) => movePage("jobs_page", n)}
+            />
             {state.data?.jobs.length === 0 && (
               <p>
                 수집 기록이 없습니다. Cron 설정과 최근 실행 여부를 확인해
@@ -608,18 +731,82 @@ function AdminContent() {
                 </button>
               </div>
             ))}
-            <h2>기관 등록</h2>
+            <Pagination
+              label="기관 요청 페이지"
+              page={pageFor("requests_page")}
+              hasNext={(state.data?.institution_requests.length ?? 0) >= 100}
+              onPage={(n) => movePage("requests_page", n)}
+            />
+            <h2>기관 등록·수정</h2>
+            <label>
+              수정할 기관 검색
+              <input
+                type="search"
+                value={institutionQuery}
+                onChange={(e) => setInstitutionQuery(e.target.value)}
+                placeholder="기관명 두 글자 이상"
+              />
+            </label>
+            {institutionQuery.trim().length >= 2 && (
+              <AsyncState
+                {...institutions}
+                empty={institutions.data?.items.length === 0}
+              >
+                <div className="stack">
+                  {institutions.data?.items.map((i) => (
+                    <button
+                      key={i.id}
+                      onClick={() => {
+                        setInstitutionId(i.id);
+                        setName(i.name);
+                        setCity(i.city);
+                        setDistrict(i.district);
+                        setInstitutionTags(i.tags.join(", "));
+                      }}
+                    >
+                      {i.name} 수정
+                    </button>
+                  ))}
+                </div>
+              </AsyncState>
+            )}
+            {institutionId && (
+              <p className="notice">
+                기관 #{institutionId} 수정 중{" "}
+                <button
+                  onClick={() => {
+                    setInstitutionId(null);
+                    setName("");
+                    setCity("");
+                    setDistrict("");
+                    setInstitutionTags("");
+                  }}
+                >
+                  신규 등록으로 전환
+                </button>
+              </p>
+            )}
             <form
               onSubmit={(e) => {
                 e.preventDefault();
                 void task.run(async () => {
                   await api.command("admin_institution", {
+                    ...(institutionId ? { id: institutionId } : {}),
                     name,
                     city,
                     district,
+                    tags: institutionTags
+                      .split(",")
+                      .map((t) => t.trim())
+                      .filter(Boolean),
                   });
                   setName("");
-                  return "기관을 등록했습니다.";
+                  setInstitutionId(null);
+                  setCity("");
+                  setDistrict("");
+                  setInstitutionTags("");
+                  institutions.reload();
+                  return "기관 정보를 저장했습니다.";
                 });
               }}
             >
@@ -646,8 +833,16 @@ function AdminContent() {
                   onChange={(e) => setDistrict(e.target.value)}
                 />
               </label>
+              <label>
+                기관 태그
+                <input
+                  value={institutionTags}
+                  onChange={(e) => setInstitutionTags(e.target.value)}
+                  placeholder="쉼표로 구분"
+                />
+              </label>
               <button className="primary" disabled={task.busy}>
-                기관 등록
+                {institutionId ? "기관 정보 저장" : "기관 등록"}
               </button>
             </form>
           </section>

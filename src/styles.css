@@ -906,3 +906,17 @@ p,
 .editor-tools {
   margin-bottom: 0.75rem;
 }
+
+.avatar {
+  width: 3rem;
+  height: 3rem;
+  border-radius: 1rem;
+  object-fit: cover;
+}
+.avatar.placeholder {
+  display: inline-grid;
+  place-items: center;
+  background: #eaf0e9;
+  color: #34594c;
+  font-weight: 700;
+}

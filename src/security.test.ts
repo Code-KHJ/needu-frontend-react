@@ -1,6 +1,7 @@
 import { describe, test, expect } from "vitest";
 import { safeNext } from "./AuthPages";
-import { contentUrl, RichText, retiredLink } from "./ui";
+import { contentUrl, retiredLink } from "./content";
+import RichText from "./Markdown";
 import { errorMessage } from "./api";
 describe("safe user-facing boundaries", () => {
   test.each([

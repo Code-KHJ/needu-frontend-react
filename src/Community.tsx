@@ -532,6 +532,24 @@ function PostForm() {
       setAttachments(p.attachments ?? []);
     }
   }, [existing.data]);
+  if (id && existing.loading)
+    return (
+      <Page title="이야기 확인">
+        <AsyncState {...existing}>{null}</AsyncState>
+      </Page>
+    );
+  if (
+    id &&
+    (existing.error ||
+      !existing.data ||
+      (!existing.data.own && !profile?.admin))
+  )
+    return (
+      <Page title="수정 권한 확인">
+        <p className="notice">본인이 작성한 이야기만 수정할 수 있습니다.</p>
+        <Link to="/community">목록으로 돌아가기</Link>
+      </Page>
+    );
   return (
     <Page
       title={id ? "이야기 수정" : "동료에게 이야기 나누기"}

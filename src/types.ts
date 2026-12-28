@@ -82,6 +82,7 @@ export interface Profile {
   phone: string | null;
   email_verified: boolean;
   phone_verified: boolean;
+  phone_required?: boolean;
   admin: boolean;
   contributor: boolean;
   policy_accepted: boolean;
