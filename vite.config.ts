@@ -1,21 +1,8 @@
-import react from "@vitejs/plugin-react-swc";
-import * as path from "path";
-import { defineConfig } from "vite";
-import svgrPlugin from "vite-plugin-svgr";
-
-// https://vitejs.dev/config/
+import { defineConfig } from "vitest/config";
+import react from "@vitejs/plugin-react";
 export default defineConfig({
-  plugins: [react(), svgrPlugin()],
-  build: {
-    // outDir: "/home/ubuntu/needu_new/build",
-    outDir: "../build",
-  },
-  resolve: {
-    alias: [
-      {
-        find: "@",
-        replacement: path.resolve(__dirname, "src"),
-      },
-    ],
-  },
+  plugins: [react()],
+  envDir: "config/local",
+  build: { outDir: "dist" },
+  test: { include: ["src/**/*.test.ts"], environment: "jsdom" },
 });

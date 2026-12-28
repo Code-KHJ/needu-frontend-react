@@ -1,0 +1,5 @@
+/chat /service-ended 302
+/chat/* /service-ended 302
+/needuchat /service-ended 302
+/needu-chat /service-ended 302
+/* /index.html 200

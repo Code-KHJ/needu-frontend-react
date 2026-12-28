@@ -1,0 +1,77 @@
+import { chromium, devices } from "@playwright/test";
+import { spawn } from "node:child_process";
+const server = spawn(
+  process.execPath,
+  [
+    "node_modules/vite/bin/vite.js",
+    "preview",
+    "--host",
+    "127.0.0.1",
+    "--port",
+    "4174",
+    "--strictPort",
+  ],
+  { stdio: "ignore" },
+);
+let browser;
+try {
+  for (let i = 0; i < 50; i++) {
+    if (server.exitCode !== null) throw Error("PREVIEW_START_FAILED");
+    try {
+      await fetch("http://127.0.0.1:4174");
+      break;
+    } catch {
+      if (i === 49) throw Error("PREVIEW_TIMEOUT");
+      await new Promise((r) => setTimeout(r, 100));
+    }
+  }
+  browser = await chromium.launch();
+  for (const [name, device] of [
+    ["desktop", { viewport: { width: 1280, height: 900 } }],
+    ["mobile", devices["iPhone 13"]],
+  ]) {
+    const context = await browser.newContext(device);
+    const page = await context.newPage();
+    const errors = [];
+    const external = [];
+    page.on("pageerror", (e) => errors.push(e.message));
+    await page.route("**/*", (route) => {
+      const url = new URL(route.request().url());
+      if (url.hostname !== "127.0.0.1") {
+        external.push(url.origin);
+        return route.abort();
+      }
+      return route.continue();
+    });
+    await page.goto("http://127.0.0.1:4174/");
+    await page
+      .getByText(/서비스 연결 설정을 준비 중입니다/)
+      .first()
+      .waitFor();
+    if (await page.getByText(/로컬 합성 데이터 화면/).count())
+      throw Error("DEMO_IN_PRODUCTION");
+    if (
+      await page.evaluate(
+        () => document.documentElement.scrollWidth > innerWidth,
+      )
+    )
+      throw Error("OVERFLOW");
+    await page.goto("http://127.0.0.1:4174/chat");
+    await page.getByRole("heading", { name: "니쥬챗 운영 안내" }).waitFor();
+    if (errors.length || external.length)
+      throw Error("UNEXPECTED_BROWSER_ERROR_OR_NETWORK");
+    console.log(
+      JSON.stringify({
+        name,
+        productionSmoke: true,
+        demo: false,
+        externalRequests: external.length,
+        pageErrors: errors.length,
+      }),
+    );
+    await context.close();
+  }
+} finally {
+  await browser?.close();
+  server.kill("SIGTERM");
+}
