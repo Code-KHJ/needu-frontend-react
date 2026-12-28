@@ -20,3 +20,5 @@ Node22.12 이상. Playwright 최초 실행 전 `npx playwright install chromium`
 [Pages 설정](docs/DEPLOYMENT.md), [검증 기록](docs/VERIFICATION.md), [최초 인벤토리](docs/IMPLEMENTATION.md)를 참고하세요. 백엔드 저장소의 docs/PRODUCT_MAPPING.md, DEPLOYMENT.md, DATA_MIGRATION.md, SECURITY_API.md에 기능 변경·인증·이관·출시 조건이 있습니다.
 
 운영 push/배포/DNS/Cloudflare 또는 Supabase 설정 변경은 이번에 하지 않았습니다.
+
+새 staging의 GitHub/Cloudflare 연결은 [GITHUB_STAGING](docs/GITHUB_STAGING.md)을 따르세요. 첫배포는 `VITE_STAGING_MODE=closed`로 입력/가입/API연결을 막고, 서버권한/발송차단을 확인한 뒤 초대전용으로 전환합니다. 원격 push/CI/배포 여부는 최신 작업보고를 따릅니다.
