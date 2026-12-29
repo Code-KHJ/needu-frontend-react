@@ -44,3 +44,7 @@
 현재push인증상태와최종커밋/remoteHEAD/CI상태는최종보고를따릅니다. GitHub Secrets에Supabase키를넣는것과맥미니GitHub push인증은별개입니다. 인증이없으면새원격branch도생성하지않습니다.
 
 안전장치: production의 `*.pages.dev`에서 mode를 누락해도 기본 closed로 처리합니다. `invited`만 명시적 초대모드로 열리고 오타는닫힙니다. localhost/custom domain의기존기본동작은유지하며 custom domain staging은closed변수를반드시지정해야합니다. 가상pages.dev origin을localhost artifact에만 매핑한PC/모바일2시험으로 누락시입력0/외부요청0도확인했습니다. 실제Cloudflare접속시험은아닙니다.
+
+## GitHub 연결 준비 완료 기록
+
+사용자의GitHub인증후이새브랜치가원본커밋`ae75a97`그대로origin에일반push됐습니다. [실제GitHub CI](https://github.com/Code-KHJ/needu-frontend-react/actions/runs/52555972070)의build/보안8·PC/모바일E2E10·production smoke2가통과했습니다. 이문서는그성공상태만추가한후속커밋입니다. 이제위Dashboard설정으로새Pages프로젝트에연결할수있습니다. 실제Cloudflare/Supabase자원·URL·무료슬롯·cloud로그인/권한검증은아직미실행이며GitHub CI성공과구분합니다. 기존main/AWS/DNS/실제자료/외부발송은변경하지않았습니다.
