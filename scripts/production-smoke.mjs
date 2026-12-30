@@ -100,7 +100,7 @@ try {
       await page
         .getByRole("link", { name: "합성 자료로 화면 미리보기" })
         .click();
-      await page.getByRole("heading", { name: /서로의 경험/ }).waitFor();
+      await page.getByRole("heading", { name: /동료의 경험/ }).waitFor();
       if (
         await page
           .locator(

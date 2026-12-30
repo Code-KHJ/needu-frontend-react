@@ -29,7 +29,7 @@ test("home, no chat entry, responsive navigation and screenshots", async ({
   page.on("pageerror", (error) => errors.push(error.message));
   await page.goto("/");
   await expect(page.getByRole("heading", { level: 1 })).toContainText(
-    "서로의 경험",
+    "동료의 경험",
   );
   expect(
     await page
@@ -113,10 +113,10 @@ test("login and create review, then discussion and comment", async ({
   );
   await page
     .getByLabel("경험과 답변 나누기")
-    .fill("서로의 경험을 존중하며 나누면 좋겠습니다.");
+    .fill("동료의 경험을 존중하며 나누면 좋겠습니다.");
   await page.getByRole("button", { name: "댓글 등록", exact: true }).click();
   await expect(
-    page.getByText("서로의 경험을 존중하며 나누면 좋겠습니다.", {
+    page.getByText("동료의 경험을 존중하며 나누면 좋겠습니다.", {
       exact: true,
     }),
   ).toBeVisible();

@@ -90,3 +90,20 @@ test.each([
 ])("sensitive route never mounts a form: %s", (path) =>
   expect(previewRouteAllowed(path)).toBe(false),
 );
+
+test("home working/training controls use separate synthetic aggregates without mutating base fixtures", () => {
+  const working = readPreview("institutions", {
+    kind: "working",
+    order: "reviews",
+  }) as { items: { score: number; review_count: number }[] };
+  const training = readPreview("institutions", {
+    kind: "training",
+    order: "reviews",
+  }) as typeof working;
+  expect(working.items[0]).toMatchObject({ score: 4.2, review_count: 8 });
+  expect(training.items[0]).toMatchObject({ score: 4.5, review_count: 4 });
+  expect(
+    (readPreview("institutions", { order: "reviews" }) as typeof working)
+      .items[0],
+  ).toMatchObject({ score: 4.3, review_count: 12 });
+});

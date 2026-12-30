@@ -330,7 +330,31 @@ export function readPreview(
     case "me":
       return null;
     case "institutions": {
+      const byKind: Record<string, Record<number, [number, number]>> = {
+        working: {
+          101: [4.2, 8],
+          102: [4.5, 6],
+          103: [4, 4],
+          104: [4, 5],
+          105: [3.8, 1],
+          106: [0, 0],
+        },
+        training: {
+          101: [4.5, 4],
+          102: [4.5, 2],
+          103: [4.3, 2],
+          104: [0, 0],
+          105: [3.8, 2],
+          106: [0, 0],
+        },
+      };
       const items = previewInstitutions
+        .map((item) => {
+          const sample = byKind[String(params.kind)]?.[item.id];
+          return sample
+            ? { ...item, score: sample[0], review_count: sample[1] }
+            : item;
+        })
         .filter(
           (i) =>
             i.name.toLocaleLowerCase().includes(q) &&

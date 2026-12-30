@@ -70,7 +70,17 @@ try {
         });
       return route.continue();
     });
+    const capturedStates = [];
+    let firstFoldScreenshots = 0;
     const shot = async (label) => {
+      await page.evaluate(() => {
+        if (document.activeElement instanceof HTMLElement)
+          document.activeElement.blur();
+        window.scrollTo(0, 0);
+        return new Promise((resolve) =>
+          requestAnimationFrame(() => requestAnimationFrame(resolve)),
+        );
+      });
       const audit = await new AxeBuilder({ page })
         .withTags(["wcag2a", "wcag2aa", "wcag21aa"])
         .analyze();
@@ -104,17 +114,54 @@ try {
         )
       )
         throw Error("OVERFLOW_" + label);
+      if (
+        [
+          "home",
+          "catalog",
+          "institution",
+          "community-all",
+          "grants-all",
+          "post",
+        ].includes(label)
+      ) {
+        await page.screenshot({
+          path: output + "/" + name + "-" + label + "-viewport.png",
+        });
+        firstFoldScreenshots++;
+      }
       await page.screenshot({
         path: output + "/" + name + "-" + label + ".png",
         fullPage: true,
       });
+      capturedStates.push(label);
     };
     await page.goto(origin + "/preview", { waitUntil: "networkidle" });
     await expect(page.getByRole("heading", { level: 1 })).toContainText(
-      "서로의 경험",
+      "동료의 경험",
     );
     await expect(page.locator(".institution-card")).toHaveCount(3);
     await shot("home");
+    const density = await page
+      .locator(".institution-card")
+      .evaluateAll((items) => ({
+        firstInstitutionTop: Math.round(items[0].getBoundingClientRect().top),
+        visibleInstitutions: items.filter(
+          (item) => item.getBoundingClientRect().bottom <= innerHeight,
+        ).length,
+        viewportHeight: innerHeight,
+        heroDecorations: document.querySelectorAll(
+          ".hero,.hero-story,.institution-symbol",
+        ).length,
+      }));
+    const homeKind = page.getByRole("group", { name: "홈 리뷰 종류" });
+    await homeKind.getByRole("button", { name: "실습", exact: true }).click();
+    await expect(page.locator(".review-teasers > a")).toHaveCount(2);
+    await expect(page.locator(".institution-card").first()).toContainText(
+      "리뷰 4개",
+    );
+    await shot("home-training");
+    await homeKind.getByRole("button", { name: "전체", exact: true }).click();
+    await expect(page.locator(".review-teasers > a")).toHaveCount(4);
     await page.getByLabel("기관명 검색", { exact: true }).fill("가온");
     await page.getByRole("button", { name: "기관 찾기", exact: true }).click();
     await expect(page.locator(".institution-card")).toHaveCount(1);
@@ -151,6 +198,16 @@ try {
       "가온마을",
     );
     await shot("catalog");
+    await page
+      .getByLabel("리뷰 종류", { exact: true })
+      .selectOption("training");
+    await page.getByLabel("실습비 상한 (원)", { exact: true }).fill("50000");
+    await page.getByLabel("최소 실습 인원", { exact: true }).fill("5");
+    await page.getByLabel("기간 상한 (시간)", { exact: true }).fill("160");
+    await page.getByRole("button", { name: "검색", exact: true }).click();
+    await expect(page.locator(".institution-card")).toHaveCount(1);
+    await shot("training-filter");
+    await page.getByRole("button", { name: "초기화", exact: true }).click();
     // Exercise the actual responsive shared navigation, including mobile menu state.
     if (name !== "desktop")
       await page.getByRole("button", { name: "메뉴 열기" }).click();
@@ -159,6 +216,7 @@ try {
       .getByRole("link", { name: "커뮤니티", exact: true })
       .click();
     await expect(page.locator(".community-feed .post-card")).toHaveCount(4);
+    await shot("community-all");
     await page
       .getByRole("button", { name: "질문과 답변", exact: true })
       .click();
@@ -174,9 +232,13 @@ try {
     await expect(
       page.getByText("합성 답변입니다.", { exact: false }).first(),
     ).toBeVisible();
+    await expect(page.locator(".prose strong").first()).toContainText(
+      "사례 개요",
+    );
     await shot("post");
     await page.goto(origin + "/preview/grants");
     await expect(page.locator(".grant-card")).toHaveCount(4);
+    await shot("grants-all");
     await page.getByLabel("공모 정보 검색", { exact: true }).fill("청년");
     await page.getByRole("button", { name: "검색", exact: true }).click();
     await expect(page.locator(".grant-card")).toHaveCount(1);
@@ -242,7 +304,10 @@ try {
       pageErrors: errors.length,
       sensitiveForms: 0,
       storageWrites: 0,
-      screenshots: 9,
+      screenStates: capturedStates.length,
+      fullPageScreenshots: capturedStates.length,
+      firstFoldScreenshots,
+      density,
       wcagAxeViolations: 0,
     });
     await context.close();

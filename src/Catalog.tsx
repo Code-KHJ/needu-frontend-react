@@ -16,35 +16,30 @@ import {
   MemberOnly,
   StatusBadge,
   DateLabel,
-  Icon,
 } from "./ui";
 export function InstitutionCard({ item }: { item: Institution }) {
   return (
     <Link className="institution-card" to={`/institutions/${item.id}`}>
-      <div className="institution-card-top">
-        <span className="institution-symbol">
-          <Icon name="building" size={25} />
-        </span>
-        <span className="hint">
-          <Icon name="pin" size={13} />
+      <div className="institution-copy">
+        <h2>{item.name}</h2>
+        <p className="institution-location">
           {item.city} {item.district}
-        </span>
+        </p>
+        <div className="tags">
+          {item.tags.map((tag) => (
+            <span key={tag}>{tag}</span>
+          ))}
+        </div>
       </div>
-      <h2>{item.name}</h2>
-      <div className="score">
-        {Number(item.score) > 0
-          ? `★ ${Number(item.score).toFixed(1)}`
-          : "첫 경험을 기다려요"}{" "}
-        <small>리뷰 {item.review_count}개</small>
+      <div className="institution-rating">
+        <strong className="score">
+          {Number(item.score) > 0
+            ? `★ ${Number(item.score).toFixed(1)}`
+            : "평가 대기"}
+        </strong>
+        <span>리뷰 {item.review_count}개</span>
+        <span className="card-more">리뷰 보기 →</span>
       </div>
-      <div className="tags">
-        {item.tags.map((tag) => (
-          <span key={tag}>#{tag}</span>
-        ))}
-      </div>
-      <span className="card-more">
-        기관 살펴보기 <Icon name="arrow" size={16} />
-      </span>
     </Link>
   );
 }
@@ -120,50 +115,63 @@ export function Catalog() {
         </label>
         <label>
           리뷰 종류
-          <select value={kind} onChange={(e) => setKind(e.target.value)}>
+          <select
+            aria-label="리뷰 종류"
+            value={kind}
+            onChange={(e) => setKind(e.target.value)}
+          >
             <option value="">전체 경험</option>
             <option value="working">전현직 리뷰</option>
             <option value="training">실습 리뷰</option>
           </select>
         </label>
-        <label>
-          최소 평점
-          <select
-            value={minScore}
-            onChange={(e) => setMinScore(e.target.value)}
-          >
-            <option value="0">전체 평점</option>
-            {[3, 4, 4.5].map((n) => (
-              <option key={n} value={n}>
-                {n}점 이상
-              </option>
-            ))}
-          </select>
-        </label>
-        <label>
-          키워드
-          <input
-            value={tag}
-            onChange={(e) => setTag(e.target.value)}
-            placeholder="태그 정확히 입력"
-          />
-        </label>
-        {kind === "training" &&
-          [
-            ["cost_max", "실습비 상한 (원)"],
-            ["participants_min", "최소 실습 인원"],
-            ["duration_max", "기간 상한 (시간)"],
-          ].map(([name, label]) => (
-            <label key={name + params.toString()}>
-              {label}
+        <details
+          className="advanced-filters"
+          open={kind === "training" || Boolean(tag) || minScore !== "0"}
+        >
+          <summary>상세 조건 · 평점, 키워드, 실습</summary>
+          <div className="advanced-filter-fields">
+            <label>
+              최소 평점
+              <select
+                aria-label="최소 평점"
+                value={minScore}
+                onChange={(e) => setMinScore(e.target.value)}
+              >
+                <option value="0">전체 평점</option>
+                {[3, 4, 4.5].map((n) => (
+                  <option key={n} value={n}>
+                    {n}점 이상
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label>
+              키워드
               <input
-                type="number"
-                min={0}
-                name={name}
-                defaultValue={params.get(name) ?? ""}
+                value={tag}
+                onChange={(e) => setTag(e.target.value)}
+                placeholder="태그 정확히 입력"
               />
             </label>
-          ))}
+            {kind === "training" &&
+              [
+                ["cost_max", "실습비 상한 (원)"],
+                ["participants_min", "최소 실습 인원"],
+                ["duration_max", "기간 상한 (시간)"],
+              ].map(([name, label]) => (
+                <label key={name + params.toString()}>
+                  {label}
+                  <input
+                    type="number"
+                    min={0}
+                    name={name}
+                    defaultValue={params.get(name) ?? ""}
+                  />
+                </label>
+              ))}
+          </div>
+        </details>
         <button className="primary">검색</button>
         <button type="button" onClick={() => setParams({})}>
           초기화
@@ -368,13 +376,11 @@ export function InstitutionDetail() {
       </Link>
       <AsyncState {...institution} empty={!institution.data}>
         <section className="panel institution-summary">
-          <span className="institution-emblem">
-            <Icon name="building" size={40} />
-          </span>
           <div>
             <p>
               {institution.data?.city} {institution.data?.district}
             </p>
+            <span className="summary-label">전체 평점</span>
             <strong className="big-score">
               ★ {Number(institution.data?.score ?? 0).toFixed(1)}
             </strong>

@@ -19,28 +19,30 @@ import {
   RichText,
   Attachment,
   Pagination,
-  Icon,
 } from "./ui";
 export function PostCard({ post }: { post: Post }) {
   return (
     <Link className="post-card" to={`/community/${post.id}`}>
-      <div className="row-between">
-        <span className={`category-pill ${post.category}`}>
-          {categories[post.category]}
-          {post.featured ? " · 추천" : ""}
-        </span>
-        <DateLabel value={post.created_at} />
-      </div>
-      <h2>{post.title}</h2>
-      {post.excerpt && <p>{post.excerpt}</p>}
-      <div className="row-between hint">
-        <span>{post.writer}</span>
-        <span>
-          공감 {post.likes} · 댓글 {post.comments ?? 0}
+      <div className="post-main">
+        <div className="post-heading">
+          <span className={`category-pill ${post.category}`}>
+            {categories[post.category]}
+            {post.featured ? " · 추천" : ""}
+          </span>
+          <h2>{post.title}</h2>
+        </div>
+        {post.excerpt && <p>{post.excerpt}</p>}
+        <span className="post-author">
+          {post.writer}
           {post.accepted_comment_id ? " · 답변 채택" : ""}
         </span>
+        <StatusBadge status={post.status} reason={post.moderation_reason} />
       </div>
-      <StatusBadge status={post.status} reason={post.moderation_reason} />
+      <div className="post-stats">
+        <DateLabel value={post.created_at} />
+        <span>공감 {post.likes}</span>
+        <span>댓글 {post.comments ?? 0}</span>
+      </div>
     </Link>
   );
 }
@@ -802,20 +804,16 @@ export function Grants() {
         <button className="primary">검색</button>
       </form>
       <AsyncState {...state} empty={state.data?.length === 0}>
-        <div className="card-grid">
+        <div className="grants-list">
           {state.data?.map((g) => (
             <article className="panel grant-card" key={g.id}>
-              <div className="grant-card-top">
-                <span className="grant-mini-icon">
-                  <Icon name="calendar" size={25} />
-                </span>
-                <span className="category-pill">
-                  {g.deadline ? "일정 확인" : "마감일 확인 필요"}
-                </span>
+              <div className="grant-title">
+                <span className="eyebrow">{g.organizer}</span>
+                <h2>{g.title}</h2>
               </div>
-              <span className="eyebrow">{g.organizer}</span>
-              <h2>{g.title}</h2>
-              <p>마감 {g.deadline ?? "원문 확인"}</p>
+              <p className="grant-deadline">
+                <span>마감</span> {g.deadline ?? "원문 확인"}
+              </p>
               <p className="hint">
                 수집·게시 <DateLabel value={g.published_at} />
               </p>

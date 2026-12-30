@@ -168,7 +168,13 @@ export { retiredLink, contentUrl } from "./content";
 const MarkdownView = lazy(() => import("./Markdown"));
 export function RichText({ text }: { text: string }) {
   return (
-    <Suspense fallback={<div className="prose">{text}</div>}>
+    <Suspense
+      fallback={
+        <div className="prose" role="status">
+          본문을 불러오고 있어요.
+        </div>
+      }
+    >
       <MarkdownView text={text} />
     </Suspense>
   );
