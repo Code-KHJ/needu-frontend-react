@@ -100,32 +100,21 @@ try {
       await page
         .getByRole("link", { name: "합성 자료로 화면 미리보기" })
         .click();
-      await page
-        .getByRole("heading", { name: /다음 선택에 도움이 되는/ })
-        .waitFor();
-      await page
-        .getByRole("button", { name: "리뷰 예시 보기" })
-        .first()
-        .click();
-      await page.getByRole("region", { name: "합성 리뷰 예시" }).waitFor();
-      for (const section of ["공모 정보", "커뮤니티", "기관·리뷰"]) {
-        await page.getByRole("button", { name: section, exact: true }).click();
+      await page.getByRole("heading", { name: /서로의 경험/ }).waitFor();
+      if (
         await page
-          .getByRole("heading", { name: section, exact: true })
-          .waitFor();
-      }
-      if (await page.locator("input,form,textarea").count())
-        throw Error("PREVIEW_INPUT_EXPOSED");
+          .locator(
+            'input[type="email"],input[type="password"],input[type="file"],textarea',
+          )
+          .count()
+      )
+        throw Error("PREVIEW_SENSITIVE_INPUT_EXPOSED");
       if (
         await page.evaluate(
           () => document.documentElement.scrollWidth > innerWidth,
         )
       )
         throw Error("PREVIEW_OVERFLOW");
-      await page.screenshot({
-        path: `test-results/preview-${name}.png`,
-        fullPage: true,
-      });
     }
     if (errors.length || external.length || mutations.length)
       throw Error("UNEXPECTED_BROWSER_ERROR_OR_NETWORK");

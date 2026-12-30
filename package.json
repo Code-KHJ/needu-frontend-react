@@ -16,7 +16,8 @@
     "check": "npm run build && npm test",
     "test:production": "node scripts/production-smoke.mjs",
     "test:integration": "playwright test --config playwright.integration.config.ts",
-    "test:pages": "node scripts/pages-smoke.mjs"
+    "test:pages": "node scripts/pages-smoke.mjs",
+    "test:preview": "node scripts/preview-smoke.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.121.0",
@@ -27,6 +28,7 @@
     "remark-gfm": "^4.0.1"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
     "@playwright/test": "^1.66.1",
     "@types/node": "^26.6.12",
     "@types/react": "^19.3.4",

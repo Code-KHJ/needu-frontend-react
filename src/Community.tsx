@@ -5,6 +5,7 @@ import {
   useParams,
   useSearchParams,
 } from "react-router-dom";
+import { previewEnabled } from "./staging";
 import { api } from "./api";
 import { useAuth, useData, useTask } from "./hooks";
 import { categories, type Post, type Comment, type Grant } from "./types";
@@ -18,12 +19,13 @@ import {
   RichText,
   Attachment,
   Pagination,
+  Icon,
 } from "./ui";
 export function PostCard({ post }: { post: Post }) {
   return (
     <Link className="post-card" to={`/community/${post.id}`}>
       <div className="row-between">
-        <span className="eyebrow">
+        <span className={`category-pill ${post.category}`}>
           {categories[post.category]}
           {post.featured ? " · 추천" : ""}
         </span>
@@ -46,6 +48,13 @@ export function Community({ notice = false }: { notice?: boolean }) {
   const [params, setParams] = useSearchParams();
   const category = notice ? "notice" : (params.get("category") ?? "");
   const [q, setQ] = useState(params.get("q") ?? "");
+  const [unanswered, setUnanswered] = useState(
+    params.get("unanswered") === "true",
+  );
+  useEffect(() => {
+    setQ(params.get("q") ?? "");
+    setUnanswered(params.get("unanswered") === "true");
+  }, [params]);
   const page = Number(params.get("page") ?? 1);
   const posts = useData<Post[]>("posts", {
     category,
@@ -65,6 +74,17 @@ export function Community({ notice = false }: { notice?: boolean }) {
         ) : undefined
       }
     >
+      <p className="page-description">
+        {notice
+          ? "서비스의 새로운 소식과 이용 안내를 확인하세요."
+          : "작은 질문부터 현장의 노하우까지, 서로의 경험으로 함께 답을 찾아요."}
+      </p>
+      {params.get("legacy_filter_notice") && (
+        <p className="notice">
+          이전 주소의 주제·인기·조회 정렬은 자동 변환하지 않았습니다. 현재
+          목록은 최신 글과 추천 글을 기준으로 보여드립니다.
+        </p>
+      )}
       {!notice && (
         <div className="tabs">
           {["", "free", "question"].map((c) => (
@@ -105,21 +125,22 @@ export function Community({ notice = false }: { notice?: boolean }) {
           <label className="check">
             <input
               type="checkbox"
-              checked={params.get("unanswered") === "true"}
-              onChange={(e) =>
+              checked={unanswered}
+              onChange={(e) => {
+                setUnanswered(e.target.checked);
                 setParams({
                   ...Object.fromEntries(params),
                   unanswered: String(e.target.checked),
                   page: "1",
-                })
-              }
+                });
+              }}
             />
             답변을 기다리는 질문
           </label>
         )}
       </form>
       <AsyncState {...posts} empty={posts.data?.length === 0}>
-        <div className="stack">
+        <div className="stack community-feed">
           {posts.data?.map((p) => (
             <PostCard key={p.id} post={p} />
           ))}
@@ -783,21 +804,39 @@ export function Grants() {
       <AsyncState {...state} empty={state.data?.length === 0}>
         <div className="card-grid">
           {state.data?.map((g) => (
-            <article className="panel" key={g.id}>
+            <article className="panel grant-card" key={g.id}>
+              <div className="grant-card-top">
+                <span className="grant-mini-icon">
+                  <Icon name="calendar" size={25} />
+                </span>
+                <span className="category-pill">
+                  {g.deadline ? "일정 확인" : "마감일 확인 필요"}
+                </span>
+              </div>
               <span className="eyebrow">{g.organizer}</span>
               <h2>{g.title}</h2>
               <p>마감 {g.deadline ?? "원문 확인"}</p>
               <p className="hint">
                 수집·게시 <DateLabel value={g.published_at} />
               </p>
-              <a
-                className="button"
-                href={g.url}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                원문에서 확인 ↗
-              </a>
+              {previewEnabled ? (
+                <button
+                  className="button"
+                  disabled
+                  title="합성 공고의 원문 링크는 제공하지 않습니다"
+                >
+                  합성 공고 · 원문 연결 없음
+                </button>
+              ) : (
+                <a
+                  className="button"
+                  href={g.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  원문에서 확인 ↗
+                </a>
+              )}
             </article>
           ))}
         </div>

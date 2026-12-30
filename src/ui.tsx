@@ -328,3 +328,39 @@ export function Avatar({
     </span>
   );
 }
+
+const iconPaths = {
+  search: "m21 21-4.5-4.5M19 10.5a8.5 8.5 0 1 1-17 0 8.5 8.5 0 0 1 17 0Z",
+  building:
+    "M3 21h18M5 21V5l7-3 7 3v16M9 8h.01M15 8h.01M9 12h.01M15 12h.01M10 21v-5h4v5",
+  book: "M12 5c-3-2-6-2-10-1v15c4-1 7-1 10 1 3-2 6-2 10-1V4c-4-1-7-1-10 1Zm0 0v15",
+  chat: "M21 11a9 9 0 0 1-9 9H7l-5 2 2-5a9 9 0 1 1 17-6ZM8 11h.01M12 11h.01M16 11h.01",
+  arrow: "M4 12h16m-6-6 6 6-6 6",
+  star: "m12 2 3 6.5 7 .8-5 4.8 1.5 7-6.5-3.5L5.5 21 7 14.1 2 9.3l7-.8L12 2Z",
+  calendar: "M7 2v4M17 2v4M3 10h18M5 4h14a2 2 0 0 1 2 2v14H3V6a2 2 0 0 1 2-2Z",
+  lock: "M7 10V7a5 5 0 0 1 10 0v3M5 10h14v12H5ZM12 15v3",
+  pin: "M19 9c0 6-7 13-7 13S5 15 5 9a7 7 0 1 1 14 0Zm-7-3a3 3 0 1 0 0 6 3 3 0 0 0 0-6Z",
+} as const;
+export function Icon({
+  name,
+  size = 20,
+}: {
+  name: keyof typeof iconPaths;
+  size?: number;
+}) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.7"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d={iconPaths[name]} />
+    </svg>
+  );
+}

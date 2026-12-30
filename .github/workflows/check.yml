@@ -22,3 +22,5 @@ jobs:
       - run: npm run test:production
       - name: Pages closed mode and read-only synthetic preview
         run: NEEDU_PAGES_CLOSED_TEST=true npm run test:production
+      - name: Shared service preview journeys and no-network boundary
+        run: npm run test:preview

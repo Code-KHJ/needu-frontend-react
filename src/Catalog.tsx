@@ -16,13 +16,20 @@ import {
   MemberOnly,
   StatusBadge,
   DateLabel,
+  Icon,
 } from "./ui";
 export function InstitutionCard({ item }: { item: Institution }) {
   return (
     <Link className="institution-card" to={`/institutions/${item.id}`}>
-      <span className="hint">
-        {item.city} {item.district}
-      </span>
+      <div className="institution-card-top">
+        <span className="institution-symbol">
+          <Icon name="building" size={25} />
+        </span>
+        <span className="hint">
+          <Icon name="pin" size={13} />
+          {item.city} {item.district}
+        </span>
+      </div>
       <h2>{item.name}</h2>
       <div className="score">
         {Number(item.score) > 0
@@ -35,7 +42,9 @@ export function InstitutionCard({ item }: { item: Institution }) {
           <span key={tag}>#{tag}</span>
         ))}
       </div>
-      <span className="card-more">기관 살펴보기 →</span>
+      <span className="card-more">
+        기관 살펴보기 <Icon name="arrow" size={16} />
+      </span>
     </Link>
   );
 }
@@ -68,6 +77,12 @@ export function Catalog() {
         </Link>
       }
     >
+      {params.get("legacy_filter_notice") && (
+        <p className="notice">
+          이전 주소의 복수 별점·태그 번호는 현재 조건으로 자동 변환하지
+          않았습니다. 아래에서 검색 조건을 다시 선택해 주세요.
+        </p>
+      )}
       <form
         className="panel search-form"
         onSubmit={(e) => {
@@ -159,10 +174,28 @@ export function Catalog() {
           찾는 기관이 없나요? 등록 요청하기 →
         </Link>
       </p>
-      <p className="hint">
-        현재 조건의 기관을 페이지당 최대 20개씩 보여드려요. 별점과 함께 리뷰
-        수를 확인해 주세요.
-      </p>
+      <div className="result-toolbar">
+        <p>
+          검색 결과 <span className="hint">· 페이지당 최대 20개</span>
+        </p>
+        <label className="sort-control">
+          정렬
+          <select
+            aria-label="기관 정렬"
+            value={params.get("order") ?? "score"}
+            onChange={(e) =>
+              setParams({
+                ...Object.fromEntries(params),
+                order: e.target.value,
+                page: "1",
+              })
+            }
+          >
+            <option value="score">평점 높은 순</option>
+            <option value="reviews">리뷰 많은 순</option>
+          </select>
+        </label>
+      </div>
       <AsyncState {...state} empty={state.data?.items.length === 0}>
         <div className="card-grid">
           {state.data?.items.map((i) => (
@@ -231,6 +264,12 @@ export function ReviewCard({
         {ratings[review.kind].map(([key, label]) => (
           <span key={key}>
             {label}
+            <meter
+              min="0"
+              max="5"
+              value={review.ratings[key]}
+              aria-label={`${label} ${review.ratings[key]}점`}
+            />
             <strong>{review.ratings[key]}</strong>
           </span>
         ))}
@@ -324,22 +363,30 @@ export function InstitutionDetail() {
         </Link>
       }
     >
+      <Link className="back-link" to="/institutions">
+        ← 기관 목록으로
+      </Link>
       <AsyncState {...institution} empty={!institution.data}>
         <section className="panel institution-summary">
-          <p>
-            {institution.data?.city} {institution.data?.district}
-          </p>
-          <strong className="big-score">
-            ★ {Number(institution.data?.score ?? 0).toFixed(1)}
-          </strong>
-          <p>
-            공개 리뷰 {institution.data?.review_count ?? 0}개 · 리뷰 수와 작성
-            시점을 함께 확인해 주세요.
-          </p>
-          <div className="tags">
-            {institution.data?.tags.map((t) => (
-              <span key={t}>#{t}</span>
-            ))}
+          <span className="institution-emblem">
+            <Icon name="building" size={40} />
+          </span>
+          <div>
+            <p>
+              {institution.data?.city} {institution.data?.district}
+            </p>
+            <strong className="big-score">
+              ★ {Number(institution.data?.score ?? 0).toFixed(1)}
+            </strong>
+            <p>
+              공개 리뷰 {institution.data?.review_count ?? 0}개 · 리뷰 수와 작성
+              시점을 함께 확인해 주세요.
+            </p>
+            <div className="tags">
+              {institution.data?.tags.map((t) => (
+                <span key={t}>#{t}</span>
+              ))}
+            </div>
           </div>
         </section>
       </AsyncState>

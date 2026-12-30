@@ -1,4 +1,9 @@
-import { staging, stagingClosed } from "./staging";
+import {
+  staging,
+  stagingClosed,
+  previewEnabled,
+  assertPreviewReadOnly,
+} from "./staging";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { demo, demoEnabled } from "./demo";
 import type { CommandResult } from "./types";
@@ -33,6 +38,7 @@ export function errorMessage(error: unknown) {
   return "요청을 완료하지 못했습니다. 잠시 후 다시 시도해 주세요.";
 }
 function connected() {
+  assertPreviewReadOnly();
   if (!client)
     throw new Error(
       "서비스 연결 설정을 준비 중입니다. 잠시 후 다시 방문해 주세요.",
@@ -46,6 +52,10 @@ export const api = {
     params: Record<string, unknown> = {},
     signal?: AbortSignal,
   ): Promise<T> {
+    if (previewEnabled) {
+      const { readPreview } = await import("./preview-data");
+      return structuredClone(readPreview(resource, params)) as T;
+    }
     if (demoEnabled) return (await demo.read(resource, params)) as T;
     let query = connected().rpc("read", {
       p_resource: resource,
@@ -60,6 +70,7 @@ export const api = {
     action: string,
     data: Record<string, unknown> = {},
   ): Promise<CommandResult> {
+    assertPreviewReadOnly();
     if (demoEnabled) return demo.command(action, data);
     if (action.startsWith("save_")) {
       const key = action + JSON.stringify(data);
@@ -78,6 +89,7 @@ export const api = {
     return result as CommandResult;
   },
   async login(email: string, password: string, captcha?: string) {
+    assertPreviewReadOnly();
     if (demoEnabled) return demo.login(email);
     const { error } = await connected().auth.signInWithPassword({
       email,
@@ -87,6 +99,7 @@ export const api = {
     if (error) throw error;
   },
   async logout() {
+    assertPreviewReadOnly();
     if (demoEnabled) return demo.logout();
     const { error } = await connected().auth.signOut();
     if (error) throw error;
@@ -96,6 +109,7 @@ export const api = {
       throw new Error(
         "테스트 환경에서는 가입·외부 인증·메일 발송을 제공하지 않습니다.",
       );
+    assertPreviewReadOnly();
     if (demoEnabled) return;
     const { error } = await connected().auth.signUp({
       email,
@@ -112,6 +126,7 @@ export const api = {
       throw new Error(
         "테스트 환경에서는 가입·외부 인증·메일 발송을 제공하지 않습니다.",
       );
+    assertPreviewReadOnly();
     if (demoEnabled) return demo.login("member@example.invalid");
     const { error } = await connected().auth.signInWithOAuth({
       provider,
@@ -124,6 +139,7 @@ export const api = {
       throw new Error(
         "테스트 환경에서는 가입·외부 인증·메일 발송을 제공하지 않습니다.",
       );
+    assertPreviewReadOnly();
     if (demoEnabled) return;
     const { error } = await connected().auth.resetPasswordForEmail(email, {
       redirectTo: location.origin + "/auth/recovery",
@@ -132,17 +148,20 @@ export const api = {
     if (error) throw error;
   },
   async password(password: string) {
+    assertPreviewReadOnly();
     if (demoEnabled) return;
     const { error } = await connected().auth.updateUser({ password });
     if (error) throw error;
   },
   async phone(phone: string) {
+    assertPreviewReadOnly();
     if (demoEnabled)
       throw new Error("합성 환경에서는 SMS를 발송하지 않습니다.");
     const { error } = await connected().auth.updateUser({ phone });
     if (error) throw error;
   },
   async verifyPhone(phone: string, token: string) {
+    assertPreviewReadOnly();
     if (demoEnabled)
       throw new Error("합성 환경에서는 전화 인증을 완료 처리하지 않습니다.");
     const { error } = await connected().auth.verifyOtp({
@@ -153,6 +172,7 @@ export const api = {
     if (error) throw error;
   },
   async upload(file: File, bucket: "avatars" | "community") {
+    assertPreviewReadOnly();
     if (demoEnabled)
       throw new Error("합성 환경에서는 파일을 저장하지 않습니다.");
     const form = new FormData();
@@ -165,6 +185,7 @@ export const api = {
     return data as { path: string; bucket: string };
   },
   async asset(path: string, bucket: "avatars" | "community") {
+    assertPreviewReadOnly();
     if (demoEnabled) return "";
     const { data, error } = await connected()
       .storage.from(bucket)
@@ -173,6 +194,7 @@ export const api = {
     return data.signedUrl;
   },
   async subscription(body: Record<string, string>) {
+    assertPreviewReadOnly();
     if (demoEnabled)
       return { message: "합성 환경입니다. 메일을 발송하지 않았습니다." };
     const { data, error } = await connected().functions.invoke("subscription", {

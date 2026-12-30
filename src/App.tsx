@@ -1,5 +1,5 @@
-import { staging, stagingClosed } from "./staging";
-import StagingPreview from "./StagingPreview";
+import Home from "./Home";
+import { staging, stagingClosed, previewEnabled } from "./staging";
 import { Component, useEffect, useRef, useState, type ReactNode } from "react";
 import {
   BrowserRouter,
@@ -9,22 +9,18 @@ import {
   Route,
   Routes,
   useLocation,
-  useNavigate,
   useParams,
   useSearchParams,
 } from "react-router-dom";
 import { api, configured } from "./api";
 import { demoEnabled } from "./demo";
 import { AuthProvider, useAuth, useData, useTask } from "./hooks";
-import type { Institution, Post } from "./types";
-import { Page, AsyncState, Feedback, Avatar, Pagination } from "./ui";
+import type { Post } from "./types";
+import { Page, AsyncState, Feedback, Avatar, Pagination, Icon } from "./ui";
+import { legacyDestination } from "./legacy-links";
+import { previewRouteAllowed, PreviewRestricted } from "./PreviewBoundary";
 import { AuthPage, AuthCallback } from "./AuthPages";
-import {
-  Catalog,
-  InstitutionCard,
-  InstitutionDetail,
-  ReviewEditor,
-} from "./Catalog";
+import { Catalog, InstitutionDetail, ReviewEditor } from "./Catalog";
 import {
   Community,
   PostCard,
@@ -33,99 +29,6 @@ import {
   Grants,
 } from "./Community";
 import { Account, Admin, Subscribe, InstitutionRequest } from "./Account";
-function Home() {
-  const [q, setQ] = useState("");
-  const nav = useNavigate();
-  const institutions = useData<{ items: Institution[] }>("institutions", {
-    order: "reviews",
-  });
-  const posts = useData<Post[]>("posts", { exclude_retired: true });
-  return (
-    <>
-      <section className="hero">
-        <p className="eyebrow">사회복지의 다음 경험을 함께</p>
-        <h1>
-          더 나은 선택은
-          <br />
-          서로의 경험에서 시작돼요.
-        </h1>
-        <p>
-          기관과 실습지의 리뷰부터 공모 정보, 동료의 이야기까지.
-          <br className="desktop-break" />
-          내게 필요한 경험을 차근차근 찾아보세요.
-        </p>
-        <form
-          className="hero-search"
-          onSubmit={(e) => {
-            e.preventDefault();
-            nav(`/institutions?q=${encodeURIComponent(q)}`);
-          }}
-        >
-          <label className="sr-only" htmlFor="home-search">
-            기관명 검색
-          </label>
-          <input
-            id="home-search"
-            type="search"
-            placeholder="어떤 기관이 궁금하세요?"
-            value={q}
-            onChange={(e) => setQ(e.target.value)}
-          />
-          <button className="primary">기관 찾기</button>
-        </form>
-        <div className="inline-links">
-          <Link to="/institutions?kind=working">전현직 리뷰 →</Link>
-          <Link to="/institutions?kind=training">실습 리뷰 →</Link>
-          <Link to="/grants">공모 정보 →</Link>
-        </div>
-      </section>
-      <section>
-        <div className="section-heading">
-          <div>
-            <p className="eyebrow">경험으로 살펴보는 기관</p>
-            <h2>기관의 일상을 먼저 만나 보세요.</h2>
-          </div>
-          <Link to="/institutions">전체 기관 보기 →</Link>
-        </div>
-        <AsyncState
-          {...institutions}
-          empty={institutions.data?.items.length === 0}
-        >
-          <div className="card-grid">
-            {institutions.data?.items.slice(0, 3).map((i) => (
-              <InstitutionCard key={i.id} item={i} />
-            ))}
-          </div>
-        </AsyncState>
-      </section>
-      <section className="home-community">
-        <div className="section-heading">
-          <div>
-            <p className="eyebrow">혼자 고민하지 않아도 괜찮아요</p>
-            <h2>동료의 이야기와 질문</h2>
-          </div>
-          <Link to="/community">이야기 더 보기 →</Link>
-        </div>
-        <AsyncState {...posts} empty={posts.data?.length === 0}>
-          <div className="two-columns">
-            {posts.data?.slice(0, 4).map((p) => (
-              <PostCard key={p.id} post={p} />
-            ))}
-          </div>
-        </AsyncState>
-      </section>
-      <section className="contribute">
-        <div>
-          <h2>나의 경험이 누군가의 첫걸음이 될 수 있어요.</h2>
-          <p>직접 경험한 기관과 실습지의 이야기를 나눠 주세요.</p>
-        </div>
-        <Link className="button primary" to="/reviews/new">
-          경험 나누기
-        </Link>
-      </section>
-    </>
-  );
-}
 function PublicProfile() {
   const { nickname } = useParams();
   const [params, setParams] = useSearchParams();
@@ -198,7 +101,7 @@ function Legacy() {
   const params = new URLSearchParams(location.search);
   const name = params.get("name");
   const oldId = location.pathname.match(
-    /\/(?:free|question|notice)\/(\d+)$/,
+    /\/(?:free|question|notice)\/(?:edit\/)?(\d+)$/,
   )?.[1];
   const state = useData<{ id: string | number } | null>(
     "legacy",
@@ -233,7 +136,7 @@ function Legacy() {
         to={
           name
             ? `/institutions/${state.data.id}?kind=${location.pathname.includes("training") ? "training" : "working"}`
-            : `/community/${state.data.id}`
+            : `/community/${state.data.id}${location.pathname.includes("/edit/") ? "/edit" : ""}`
         }
         replace
       />
@@ -257,6 +160,57 @@ function Legacy() {
     </Page>
   );
 }
+function About() {
+  return (
+    <Page title="사회복지의 경험을 연결합니다" eyebrow="ABOUT NEEDU">
+      <section className="about-intro panel">
+        <p className="eyebrow">더 나은 선택을 위한 동료의 시선</p>
+        <h2>
+          처음의 고민을,
+          <br />
+          함께 쌓은 경험으로 풀어가요.
+        </h2>
+        <p>
+          NEEDU는 사회복지 현장에서 일하고 배우는 사람들을 위한 경험 나눔
+          공간입니다. 기관과 실습지에 대한 리뷰, 현장의 질문과 이야기, 새로운
+          공모 정보를 한곳에서 살펴보세요.
+        </p>
+      </section>
+      <div className="service-shortcuts about-links">
+        <Link to="/institutions">
+          <Icon name="building" />
+          <span>
+            <strong>기관과 리뷰</strong>
+            <small>일과 배움의 환경을 살펴보세요.</small>
+          </span>
+        </Link>
+        <Link to="/community">
+          <Icon name="chat" />
+          <span>
+            <strong>동료의 이야기</strong>
+            <small>질문과 경험을 함께 나눠요.</small>
+          </span>
+        </Link>
+        <Link to="/grants">
+          <Icon name="calendar" />
+          <span>
+            <strong>새로운 기회</strong>
+            <small>현장에 필요한 공모를 찾아보세요.</small>
+          </span>
+        </Link>
+      </div>
+      <section className="panel">
+        <h2>서로를 지키는 경험 나눔</h2>
+        <p>
+          직접 경험한 내용을 중심으로 나누고, 실명·연락처·개인 사례처럼 누군가를
+          식별할 수 있는 내용은 적지 않습니다. 리뷰의 별점만으로 기관을
+          판단하기보다 작성 시점과 경험의 맥락을 함께 확인해 주세요.
+        </p>
+        <Link to="/policies">이용·개인정보 안내 보기 →</Link>
+      </section>
+    </Page>
+  );
+}
 function Policies() {
   return (
     <Page title="이용 안내와 정책">
@@ -272,35 +226,37 @@ function Policies() {
           클라우드 이전에 따른 수탁·보관 지역·보존 기간 변경은 운영자의 정책
           확정 후 고지해야 합니다.
         </p>
-        <ul>
-          <li>
-            <a
-              href="https://neighborly-arithmetic-8e6.notion.site/NEEDU-2024-10-00-3690cfa0ab124c1a86cf46cde92b1aa2?pvs=4"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              기존 서비스 정책 안내 ↗
-            </a>
-          </li>
-          <li>
-            <a
-              href="https://neighborly-arithmetic-8e6.notion.site/d262bf0970b143fa97cfb93552a1b33f"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              기존 개인정보 안내 ↗
-            </a>
-          </li>
-          <li>
-            <a
-              href="https://neighborly-arithmetic-8e6.notion.site/NEEDU-d7cb722b6a6247d38594aff27c31c036?pvs=4"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              커뮤니티 운영 가이드 ↗
-            </a>
-          </li>
-        </ul>
+        {!previewEnabled && (
+          <ul>
+            <li>
+              <a
+                href="https://neighborly-arithmetic-8e6.notion.site/NEEDU-2024-10-00-3690cfa0ab124c1a86cf46cde92b1aa2?pvs=4"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                기존 서비스 정책 안내 ↗
+              </a>
+            </li>
+            <li>
+              <a
+                href="https://neighborly-arithmetic-8e6.notion.site/d262bf0970b143fa97cfb93552a1b33f"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                기존 개인정보 안내 ↗
+              </a>
+            </li>
+            <li>
+              <a
+                href="https://neighborly-arithmetic-8e6.notion.site/NEEDU-d7cb722b6a6247d38594aff27c31c036?pvs=4"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                커뮤니티 운영 가이드 ↗
+              </a>
+            </li>
+          </ul>
+        )}
       </section>
     </Page>
   );
@@ -345,6 +301,13 @@ function Shell() {
       <a className="skip-link" href="#main">
         본문으로 건너뛰기
       </a>
+      {previewEnabled && (
+        <div className="preview-notice" role="note">
+          <span className="preview-dot" />
+          화면 미리보기 <span>· 모든 기관·평가·글은 합성 자료입니다.</span>
+          <Link to="/notice">이용 안내 ↗</Link>
+        </div>
+      )}
       {demoEnabled && (
         <div className="demo-banner" role="status">
           로컬 합성 데이터 화면 · 실제 계정·메일·SMS·파일 저장과 연결하지
@@ -398,7 +361,9 @@ function Shell() {
               </>
             ) : (
               <>
-                <Link to="/login">로그인</Link>
+                <Link to="/login">
+                  {previewEnabled ? "회원 기능 안내" : "로그인"}
+                </Link>
                 {!staging && (
                   <Link className="button small" to="/signup">
                     회원가입
@@ -410,7 +375,7 @@ function Shell() {
         </div>
       </header>
       <main id="main" ref={main} tabIndex={-1}>
-        {!configured && !demoEnabled && (
+        {!configured && !demoEnabled && !previewEnabled && (
           <p className="notice">
             서비스 연결 설정을 준비 중입니다. 운영 계정·자료에는 연결하지
             않았습니다.
@@ -422,13 +387,23 @@ function Shell() {
           </p>
         )}
         <Feedback error={task.error} message={task.message} />
-        {staging && (
+        {staging && !previewEnabled && (
           <p className="notice">
             초대된 합성 계정 전용 테스트입니다. 실제 개인정보를 입력하지 마세요.
             가입·메일·SMS·외부 크롤링은 비활성입니다.
           </p>
         )}
-        {staging && !profile && location.pathname !== "/login" ? (
+        {previewEnabled && !previewRouteAllowed(location.pathname) ? (
+          <PreviewRestricted />
+        ) : legacyDestination(location.pathname, location.search) ? (
+          <Navigate
+            to={legacyDestination(location.pathname, location.search)!}
+            replace
+          />
+        ) : staging &&
+          !previewEnabled &&
+          !profile &&
+          location.pathname !== "/login" ? (
           <Navigate to="/login" replace />
         ) : (
           <Routes>
@@ -480,6 +455,7 @@ function Shell() {
                 )
               }
             />
+            <Route path="/about" element={<About />} />
             <Route path="/policies" element={<Policies />} />
             <Route path="/service-ended" element={<ServiceEnded />} />
             <Route path="/chat/*" element={<ServiceEnded />} />
@@ -510,16 +486,19 @@ function Shell() {
           <p>사회복지의 경험을 연결합니다.</p>
         </div>
         <nav aria-label="하단 메뉴">
+          <Link to="/about">NEEDU 소개</Link>
           <Link to="/notice">공지사항</Link>
           <Link to="/policies">이용·개인정보 안내</Link>
           <Link to="/subscribe">레터 수신 설정</Link>
-          <a
-            href="https://pf.kakao.com/_CsYKG"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            문의하기
-          </a>
+          {!previewEnabled && (
+            <a
+              href="https://pf.kakao.com/_CsYKG"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              문의하기
+            </a>
+          )}
         </nav>
         <small>
           리뷰는 작성자의 경험입니다. 개인 식별 정보를 공개하지 말아 주세요.
@@ -554,9 +533,7 @@ class ErrorBoundary extends Component<
   }
 }
 export default function App() {
-  if (stagingClosed && location.pathname === "/preview")
-    return <StagingPreview />;
-  if (stagingClosed)
+  if (stagingClosed && !previewEnabled)
     return (
       <main className="page">
         <h1>NEEDU 테스트 환경 준비 중</h1>
@@ -573,7 +550,7 @@ export default function App() {
   return (
     <ErrorBoundary>
       <AuthProvider>
-        <BrowserRouter>
+        <BrowserRouter basename={previewEnabled ? "/preview" : undefined}>
           <Shell />
         </BrowserRouter>
       </AuthProvider>

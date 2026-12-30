@@ -38,7 +38,9 @@ test("home, no chat entry, responsive navigation and screenshots", async ({
       .count(),
   ).toBe(0);
   await expect(
-    page.getByText("합성 푸른마을종합사회복지관", { exact: true }),
+    page
+      .locator(".institution-card")
+      .getByText("합성 푸른마을종합사회복지관", { exact: true }),
   ).toBeVisible();
   expect(
     await page.evaluate(
