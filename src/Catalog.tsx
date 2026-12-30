@@ -271,7 +271,7 @@ export function ReviewCard({
       <div className="rating-grid">
         {ratings[review.kind].map(([key, label]) => (
           <span key={key}>
-            {label}
+            <span className="rating-label">{label}</span>
             <meter
               min="0"
               max="5"

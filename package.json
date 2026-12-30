@@ -8,7 +8,7 @@
   },
   "scripts": {
     "dev": "vite --host 127.0.0.1",
-    "build": "tsc --noEmit && vite build && node scripts/check-artifact.mjs",
+    "build": "node scripts/check-pages-target.mjs && tsc --noEmit && vite build && node scripts/check-artifact.mjs",
     "typecheck": "tsc --noEmit",
     "preview": "vite preview --host 127.0.0.1",
     "test": "vitest run",

@@ -1200,6 +1200,174 @@ main:focus-visible {
 .site-footer small {
   flex-basis: 100%;
 }
+/* Desktop finish: preserve B's mobile scale and reading order. */
+@media (min-width: 701px) {
+  body {
+    font-size: 15px;
+  }
+  .site-header nav a {
+    font-size: 15px;
+  }
+  .member-nav,
+  small,
+  time,
+  .hint {
+    font-size: 13px;
+  }
+  .home-search input,
+  .home-search button {
+    font-size: 15px;
+  }
+  .home-search {
+    border-width: 1px;
+    box-shadow: 0 2px 8px #333a6607;
+  }
+  .home-search-links {
+    font-size: 13px;
+  }
+  .section-heading {
+    border-bottom: 1px solid #dce0e8;
+    padding-bottom: 14px;
+  }
+  .section-heading h2 {
+    font-size: 19px;
+  }
+  .section-heading > a {
+    font-size: 13px;
+  }
+  .home-kind-tabs button,
+  .tabs button {
+    font-size: 15px;
+  }
+  .home-kind-tabs > span {
+    font-size: 13px;
+  }
+  .institution-card h2 {
+    font-size: 16px;
+  }
+  .institution-location,
+  .tags span,
+  .institution-rating > span {
+    font-size: 13px;
+  }
+  .institution-rating .card-more {
+    font-size: 12px;
+  }
+  .review-teaser-copy h3 {
+    font-size: 16px;
+    line-height: 1.55;
+  }
+  .review-teaser-meta,
+  .review-teaser-meta time {
+    font-size: 13px;
+  }
+  .review-teasers .score {
+    font-size: 15px;
+  }
+  .review-teasers > a > .category-pill {
+    font-size: 12px;
+  }
+  .discovery-aside {
+    align-self: start;
+    background: #f8f9fb;
+    border: 1px solid #edf0f4;
+    padding: 20px;
+    border-radius: 4px;
+  }
+  .discovery-aside .section-heading {
+    padding-bottom: 12px;
+  }
+  .home-post-list .post-heading h2,
+  .home-grant-list strong {
+    font-size: 15px;
+    font-weight: 600;
+  }
+  .home-grant-list a > span,
+  .home-grant-list small,
+  .post-author,
+  .post-stats {
+    font-size: 13px;
+  }
+  .post-heading h2,
+  .grant-title h2 {
+    font-size: 16px;
+  }
+  .post-main > p {
+    font-size: 14px;
+  }
+  .category-pill,
+  .grant-title .eyebrow,
+  .grant-card p {
+    font-size: 13px;
+  }
+  .community-feed,
+  .grants-list {
+    border-top: 1px solid #dce0e8;
+  }
+  .result-toolbar {
+    border-bottom: 1px solid #dce0e8;
+  }
+  .result-toolbar .hint,
+  .sort-control,
+  .sort-control select {
+    font-size: 13px;
+  }
+  .search-form label,
+  .search-inline label {
+    font-size: 13px;
+  }
+  .search-form input,
+  .search-form select,
+  .search-inline input {
+    font-size: 15px;
+  }
+  .rating-grid {
+    max-width: 830px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 42px;
+    row-gap: 16px;
+    padding: 20px 0;
+  }
+  .rating-grid > span {
+    display: grid;
+    grid-template-columns: 102px minmax(70px, 1fr) 32px;
+    align-items: center;
+    gap: 12px;
+    font-size: 14px;
+  }
+  .rating-grid meter {
+    display: block;
+    width: 100%;
+    margin-left: 0;
+  }
+  .rating-grid strong {
+    width: auto;
+    font-size: 14px;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+  .summary-label,
+  .institution-summary p,
+  .review > .row-between .eyebrow,
+  .review time {
+    font-size: 13px;
+  }
+}
+@media (min-width: 1100px) {
+  .card-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 36px;
+  }
+  .card-grid .institution-card {
+    min-height: 138px;
+  }
+}
+.rating-label {
+  min-width: 0;
+  white-space: nowrap;
+}
+
 @media (max-width: 1000px) {
   .header-inner {
     gap: 26px;
