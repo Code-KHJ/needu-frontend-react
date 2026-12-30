@@ -20,3 +20,5 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - run: npm run test:e2e
       - run: npm run test:production
+      - name: Pages closed mode and read-only synthetic preview
+        run: NEEDU_PAGES_CLOSED_TEST=true npm run test:production

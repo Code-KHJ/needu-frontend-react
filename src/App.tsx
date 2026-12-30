@@ -1,4 +1,5 @@
 import { staging, stagingClosed } from "./staging";
+import StagingPreview from "./StagingPreview";
 import { Component, useEffect, useRef, useState, type ReactNode } from "react";
 import {
   BrowserRouter,
@@ -553,6 +554,8 @@ class ErrorBoundary extends Component<
   }
 }
 export default function App() {
+  if (stagingClosed && location.pathname === "/preview")
+    return <StagingPreview />;
   if (stagingClosed)
     return (
       <main className="page">
@@ -562,6 +565,9 @@ export default function App() {
           제한을 확인한 뒤 초대된 계정만 연결합니다.
         </p>
         <p>실제 개인정보를 입력하지 마세요.</p>
+        <a className="button primary" href="/preview">
+          합성 자료로 화면 미리보기
+        </a>
       </main>
     );
   return (

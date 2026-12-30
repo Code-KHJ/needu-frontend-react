@@ -920,3 +920,11 @@ p,
   color: #34594c;
   font-weight: 700;
 }
+
+/* Read-only staging preview uses the existing visual language. */
+.site-header .preview-nav { display: flex; gap: .5rem; flex-wrap: wrap; }
+.preview-nav button[aria-pressed="true"] { background: var(--primary, #236555); color: white; }
+.preview-hero { padding: 2rem 0; }
+.preview-hero h1 { line-height: 1.4; }
+.preview-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 1rem; margin: 1rem 0; }
+.preview-card { border: 1px solid var(--line, #dce6e1); border-radius: 1rem; padding: 1.25rem; background: white; }
