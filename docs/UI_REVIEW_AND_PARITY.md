@@ -1,3 +1,5 @@
+> 후속 로컬 리디자인은 [UI_REDESIGN_LOCAL_REVIEW.md](UI_REDESIGN_LOCAL_REVIEW.md)를 우선합니다. 아래는 9ee6a73 배포 시점의 비교 기록이며 후속 로컬 결과는 아직 배포하지 않았습니다.
+
 # 프론트 품질 재검토와 실제 화면 통합
 
 ## 판단과 코드 근거

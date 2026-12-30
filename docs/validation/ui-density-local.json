@@ -1,0 +1,83 @@
+{
+  "scope": "local-only; no push/deployment",
+  "baselineCommit": "9ee6a73e2d3d0c2b03e9b83cc37d8b27618b02bb",
+  "selectedDirection": "B: institution comparison and search first",
+  "unitTests": 30,
+  "syntheticMemberJourneys": 10,
+  "productionSmokeLayouts": 2,
+  "closedSmokeLayouts": 2,
+  "preview": {
+    "at": "2026-12-30T07:36:47.967Z",
+    "origin": "https://needu-staging.pages.dev",
+    "live": false,
+    "results": [
+      {
+        "name": "desktop",
+        "sharedServiceJourneys": true,
+        "externalRequests": 0,
+        "mutatingRequests": 0,
+        "pageErrors": 0,
+        "sensitiveForms": 0,
+        "storageWrites": 0,
+        "screenStates": 14,
+        "fullPageScreenshots": 14,
+        "firstFoldScreenshots": 6,
+        "density": {
+          "firstInstitutionTop": 408,
+          "visibleInstitutions": 3,
+          "viewportHeight": 1000,
+          "heroDecorations": 0
+        },
+        "wcagAxeViolations": 0
+      },
+      {
+        "name": "mobile",
+        "sharedServiceJourneys": true,
+        "externalRequests": 0,
+        "mutatingRequests": 0,
+        "pageErrors": 0,
+        "sensitiveForms": 0,
+        "storageWrites": 0,
+        "screenStates": 14,
+        "fullPageScreenshots": 14,
+        "firstFoldScreenshots": 6,
+        "density": {
+          "firstInstitutionTop": 366,
+          "visibleInstitutions": 2,
+          "viewportHeight": 664,
+          "heroDecorations": 0
+        },
+        "wcagAxeViolations": 0
+      },
+      {
+        "name": "narrow",
+        "sharedServiceJourneys": true,
+        "externalRequests": 0,
+        "mutatingRequests": 0,
+        "pageErrors": 0,
+        "sensitiveForms": 0,
+        "storageWrites": 0,
+        "screenStates": 14,
+        "fullPageScreenshots": 14,
+        "firstFoldScreenshots": 6,
+        "density": {
+          "firstInstitutionTop": 430,
+          "visibleInstitutions": 3,
+          "viewportHeight": 800,
+          "heroDecorations": 0
+        },
+        "wcagAxeViolations": 0
+      }
+    ]
+  },
+  "captures": "~/.local/share/needu-staging/ui-density/index.html",
+  "legacyRendering": "isolated source copy; synthetic Axios adapter; external fonts removed; home/search desktop/mobile",
+  "notVerified": [
+    "new revision on remote Pages/GitHub Actions",
+    "real-device and screen-reader operation",
+    "remote Supabase/member workflows",
+    "PM visual approval"
+  ],
+  "productionChanged": false,
+  "pushPerformed": false
+}
